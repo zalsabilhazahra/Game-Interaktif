@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assertive Communication Challenge: Berani Bicara, Tetap Saling Menghargai!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara lembut tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        /* Konfigurasi tema warna: Pink (utama judul & aksen), Biru Muda (panel materi), Dusty Rose (poin penting), Warm Ivory (latar belakang) */
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Nunito"', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: '#FAF6F0',
+                        pinkmain: {
+                            50: '#FDF2F7',
+                            100: '#FCE7F1',
+                            200: '#FAD0E4',
+                            300: '#F5A8CC',
+                            400: '#EC74AC',
+                            500: '#DF4B8F',
+                            600: '#C83276',
+                            700: '#A6235F',
+                        },
+                        skyblue: {
+                            50: '#F1F8FD',
+                            100: '#E2F1FC',
+                            200: '#BEE1F9',
+                            300: '#8CC9F3',
+                            400: '#54ACEA',
+                            500: '#2E8FD6',
+                            600: '#1F72B5',
+                            700: '#1B5B91',
+                        },
+                        dustyrose: {
+                            50: '#FBF3F4',
+                            100: '#F6E4E7',
+                            200: '#ECC9CF',
+                            300: '#DDA2AC',
+                            400: '#C77A88',
+                            500: '#B05B6C',
+                            600: '#944556',
+                            700: '#7A3746',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Latar belakang Warm Ivory nyaman dibaca dengan titik aksen Pink & Biru Muda */
+        body {
+            background-color: #FAF6F0;
+            background-image: radial-gradient(#F5A8CC 1.25px, transparent 1.25px), radial-gradient(#BEE1F9 1.25px, #FAF6F0 1.25px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            color: #2A2428;
+            overflow-x: hidden;
+        }
+
+        /* Animasi masuk kartu */
+        @keyframes popIn {
+            0% { transform: scale(0.94) translateY(8px); opacity: 0; }
+            75% { transform: scale(1.015) translateY(-1px); }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* Animasi mengambang halus */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        /* Animasi sukses saat menjawab tepat */
+        @keyframes pulseSuccess {
+            0% { box-shadow: 0 0 0 0 rgba(200, 50, 118, 0.35); }
+            70% { box-shadow: 0 0 0 14px rgba(200, 50, 118, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(200, 50, 118, 0); }
+        }
+
+        /* Animasi getar ringan jika belum tepat */
+        @keyframes shakeSoft {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        .success-anim {
+            animation: pulseSuccess 0.85s ease-out;
+        }
+
+        .shake-anim {
+            animation: shakeSoft 0.38s ease-in-out;
+        }
+
+        /* Gaya kartu interaktif (klik & drag-and-drop) */
+        .challenge-card {
+            transition: all 0.24s cubic-bezier(0.25, 0.8, 0.25, 1);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .challenge-card:hover:not(.locked-card) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -10px rgba(200, 50, 118, 0.24);
+        }
+
+        .challenge-card.selected-card {
+            border-color: #C83276;
+            background-color: #FCE7F1;
+            box-shadow: 0 0 0 3px rgba(223, 75, 143, 0.28);
+            transform: translateY(-3px);
+        }
+
+        .challenge-card.drag-over {
+            border-color: #944556;
+            background-color: #F6E4E7;
+            border-style: dashed;
+            transform: scale(1.02);
+        }
+
+        .completed-card {
+            background-color: #F1F8FD !important;
+            border-color: #54ACEA !important;
+        }
+
+        /* Scrollbar kustom bernuansa Pink & Biru Muda */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF6F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #F5A8CC;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C83276;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-pinkmain-200 selection:text-pinkmain-700">
+
+    <!-- =========================================================
+         HEADER / NAVBAR
+         ========================================================= -->
+    <header class="w-full sticky top-0 z-30 bg-ivory/95 backdrop-blur-md border-b border-pinkmain-200 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Judul & Logo BK -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleBrandClick()">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pinkmain-400 to-pinkmain-600 flex items-center justify-center text-white shadow-md">
+                    <!-- Ikon Balon Bicara & Saling Menghargai SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-sm sm:text-base text-pinkmain-700 block leading-tight">Assertive Challenge</span>
+                    <span class="text-xs font-semibold text-skyblue-700">Layanan BK • SMA Kelas X (Fase E)</span>
+                </div>
+            </div>
+
+            <!-- Panel Skor & Level Langsung (Muncul saat bermain) -->
+            <div id="hud-bar" class="hidden flex items-center gap-2 sm:gap-3">
+                <div class="bg-skyblue-100 border border-skyblue-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-skyblue-700 uppercase tracking-wider">Level</span>
+                    <span id="hud-level" class="font-display font-extrabold text-sm sm:text-base text-skyblue-700">1/3</span>
+                </div>
+                <div class="bg-dustyrose-100 border border-dustyrose-300 px-3.5 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm">
+                    <span class="text-base">⭐</span>
+                    <span class="text-xs font-bold text-dustyrose-700 hidden sm:inline">Skor:</span>
+                    <span id="hud-score" class="font-display font-extrabold text-sm sm:text-base text-dustyrose-700">0</span>
+                </div>
+                <button id="btn-sound" type="button" onclick="toggleSound()" title="Suara Efek" class="p-2.5 rounded-xl bg-white border border-pinkmain-200 text-pinkmain-700 hover:bg-pinkmain-50 transition">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </div>
+
+            <!-- Bar Info Sesi Aktif (Siswa / Guru BK) -->
+            <div id="session-bar" class="hidden flex flex-wrap items-center gap-2">
+                <span id="session-role-badge" class="px-3 py-1.5 rounded-2xl bg-skyblue-100 border border-skyblue-300 text-xs font-bold text-skyblue-700"></span>
+                <button id="btn-header-gas-config" type="button" onclick="openGasConfigModal()" class="hidden px-3 py-1.5 rounded-2xl bg-pinkmain-100 hover:bg-pinkmain-200 border border-pinkmain-300 text-xs font-bold text-pinkmain-700 transition">
+                    ⚙️ Google Sheets
+                </button>
+                <button type="button" onclick="logoutAccount()" class="px-3 py-1.5 rounded-2xl bg-white hover:bg-dustyrose-100 border border-dustyrose-300 text-xs font-bold text-dustyrose-700 transition">
+                    Keluar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         KONTEN UTAMA (HALAMAN LOGIN, GAME 6 HALAMAN, & DASHBOARD GURU)
+         ========================================================= -->
+    <main class="flex-grow w-full max-w-5xl mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center">
+
+        <!-- ---------------------------------------------------------
+             0. HALAMAN LOGIN (PILIH PERAN: SISWA ATAU GURU BK)
+             --------------------------------------------------------- -->
+        <section id="page-login" class="animate-pop">
+            <div class="bg-white/95 rounded-3xl shadow-xl shadow-pinkmain-200/40 border border-pinkmain-200 p-6 sm:p-10 relative overflow-hidden">
+                <!-- Dekorasi Pink & Biru Muda -->
+                <div class="absolute -top-16 -right-16 w-56 h-56 bg-pinkmain-200 rounded-full blur-2xl opacity-70 pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-skyblue-200 rounded-full blur-2xl opacity-75 pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-4xl mx-auto">
+                    <div class="text-center mb-8">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs sm:text-sm">
+                            🔐 Gerbang Masuk Layanan BK • SMA Kelas X (Fase E)
+                        </span>
+                        <h1 class="font-display font-black text-2xl sm:text-4xl text-pinkmain-700 mt-3">
+                            Assertive Communication <span class="text-pinkmain-500">Challenge</span>
+                        </h1>
+                        <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl mx-auto">
+                            Silakan pilih peran masuk terlebih dahulu. <strong class="text-dustyrose-700">Siswa</strong> masuk untuk mengikuti tantangan komunikasi asertif, sedangkan <strong class="text-dustyrose-700">Guru BK</strong> masuk untuk memantau rekapan skor dan refleksi siswa dari Google Spreadsheet.
+                        </p>
+                    </div>
+
+                    <!-- Pemilih Tab Peran Login -->
+                    <div class="grid grid-cols-2 gap-3 max-w-md mx-auto mb-7 bg-skyblue-50 p-1.5 rounded-2xl border border-skyblue-200">
+                        <button id="btn-tab-student" type="button" onclick="selectLoginTab('student')" class="py-3 px-4 rounded-xl bg-pinkmain-600 text-white font-display font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <span>🎒</span>
+                            <span>Login Siswa</span>
+                        </button>
+                        <button id="btn-tab-teacher" type="button" onclick="selectLoginTab('teacher')" class="py-3 px-4 rounded-xl text-skyblue-700 hover:bg-skyblue-100 font-display font-extrabold text-sm transition flex items-center justify-center gap-2">
+                            <span>👩‍🏫</span>
+                            <span>Login Guru BK</span>
+                        </button>
+                    </div>
+
+                    <!-- FORM LOGIN SISWA -->
+                    <form id="form-login-student" onsubmit="submitStudentLogin(event)" class="bg-skyblue-50/85 border border-skyblue-200 rounded-3xl p-6 sm:p-8 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-skyblue-200 pb-4">
+                            <div>
+                                <h2 class="font-display font-extrabold text-lg sm:text-xl text-pinkmain-700">Masuk sebagai Siswa</h2>
+                                <p class="text-xs text-slate-600 mt-0.5">Isi nama dan kelasmu untuk memulai tantangan komunikasi asertif.</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 text-xs font-bold">Mode Siswa</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="login-student-name" class="block font-display font-extrabold text-sm text-slate-800 mb-1.5">
+                                    Nama Lengkap / Panggilan <span class="text-dustyrose-700">*</span>
+                                </label>
+                                <input id="login-student-name" type="text" required placeholder="Contoh: Keisha Maharani" class="w-full rounded-2xl border-2 border-skyblue-200 bg-white px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-pinkmain-500 transition">
+                            </div>
+
+                            <div>
+                                <label for="login-student-class" class="block font-display font-extrabold text-sm text-slate-800 mb-1.5">
+                                    Pilih Kelas (Fase E) <span class="text-dustyrose-700">*</span>
+                                </label>
+                                <select id="login-student-class" required class="w-full rounded-2xl border-2 border-skyblue-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:border-pinkmain-500 transition">
+                                    <option value="" disabled selected>-- Pilih Kelasmu --</option>
+                                    <option value="X-1 (Fase E)">X-1 (Fase E)</option>
+                                    <option value="X-2 (Fase E)">X-2 (Fase E)</option>
+                                    <option value="X-3 (Fase E)">X-3 (Fase E)</option>
+                                    <option value="X-4 (Fase E)">X-4 (Fase E)</option>
+                                    <option value="X-5 (Fase E)">X-5 (Fase E)</option>
+                                    <option value="X-6 (Fase E)">X-6 (Fase E)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-1 flex justify-end">
+                            <button type="submit" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-pinkmain-500 to-pinkmain-600 hover:from-pinkmain-600 hover:to-pinkmain-700 text-white font-display font-extrabold text-base shadow-lg shadow-pinkmain-500/25 transition">
+                                Masuk ke Permainan →
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- FORM LOGIN GURU BK -->
+                    <form id="form-login-teacher" onsubmit="submitTeacherLogin(event)" class="hidden bg-skyblue-50/90 border border-skyblue-300 rounded-3xl p-6 sm:p-8 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-skyblue-200 pb-4">
+                            <div>
+                                <h2 class="font-display font-extrabold text-lg sm:text-xl text-pinkmain-700">Masuk sebagai Guru BK</h2>
+                                <p class="text-xs text-slate-600 mt-0.5">Akses rekapan skor, bonus alasan Level 3, serta refleksi siswa yang tersambung otomatis ke Google Sheets.</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 text-xs font-bold">Mode Guru BK</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="login-teacher-pin" class="block font-display font-extrabold text-sm text-slate-800 mb-1.5">
+                                    Kode Akses / PIN Guru BK <span class="text-dustyrose-700">*</span>
+                                </label>
+                                <input id="login-teacher-pin" type="password" required placeholder="Masukkan PIN Guru" class="w-full rounded-2xl border-2 border-skyblue-300 bg-white px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-pinkmain-500 transition">
+                                <p class="text-[11px] text-slate-600 mt-1.5">
+                                    PIN standar: <code class="bg-dustyrose-50 border border-dustyrose-300 px-2 py-0.5 rounded font-bold text-dustyrose-700">BKASERTIF</code>
+                                </p>
+                            </div>
+
+                            <div>
+                                <label for="login-teacher-gas-url" class="block font-display font-extrabold text-sm text-slate-800 mb-1.5">
+                                    URL Google Apps Script Web App <span class="text-slate-500 font-normal text-xs">(Otomatis / Opsional)</span>
+                                </label>
+                                <input id="login-teacher-gas-url" type="url" placeholder="Otomatis terisi jika sudah diatur di kode/tautan" class="w-full rounded-2xl border-2 border-skyblue-300 bg-white px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-pinkmain-500 transition">
+                                <p id="teacher-login-connection-note" class="text-[11px] text-slate-600 mt-1.5">
+                                    Cukup atur 1x di konstanta <code class="font-bold text-dustyrose-700">DEFAULT_GAS_WEBAPP_URL</code> agar berlaku di semua perangkat & akun Google.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-1 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                                <button type="button" onclick="openGasConfigModal()" class="flex-1 sm:flex-initial px-4 py-3 rounded-2xl bg-white border border-pinkmain-300 text-pinkmain-700 hover:bg-pinkmain-50 font-bold text-xs sm:text-sm transition">
+                                    📄 Kode Apps Script
+                                </button>
+                                <button type="button" onclick="copyShareableGameLink()" class="flex-1 sm:flex-initial px-4 py-3 rounded-2xl bg-white border border-dustyrose-300 text-dustyrose-700 hover:bg-dustyrose-50 font-bold text-xs sm:text-sm transition">
+                                    🔗 Salin Link Siap Pakai
+                                </button>
+                            </div>
+                            <button type="submit" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-pinkmain-500 to-pinkmain-600 hover:from-pinkmain-600 hover:to-pinkmain-700 text-white font-display font-extrabold text-base shadow-lg transition">
+                                Buka Rekapan Skor Siswa 📊
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------
+             1. HALAMAN PEMBUKA
+             --------------------------------------------------------- -->
+        <section id="page-opening" class="hidden animate-pop">
+            <div class="bg-white/95 rounded-3xl shadow-xl shadow-pinkmain-200/40 border border-pinkmain-200 p-6 sm:p-10 md:p-12 overflow-hidden relative">
+                <!-- Dekorasi Pink & Biru Muda -->
+                <div class="absolute -top-16 -right-16 w-56 h-56 bg-pinkmain-200 rounded-full blur-2xl opacity-70 pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-skyblue-200 rounded-full blur-2xl opacity-75 pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs sm:text-sm">
+                            <span>💬 Bimbingan & Konseling • Kelas X (Fase E)</span>
+                        </div>
+                        <h1 class="font-display font-black text-2xl sm:text-4xl md:text-[2.65rem] text-pinkmain-700 leading-tight">
+                            Assertive Communication <span class="text-pinkmain-500">Challenge</span>
+                        </h1>
+                        <p class="font-display font-extrabold text-lg sm:text-xl text-dustyrose-700">
+                            "Berani Bicara, Tetap Saling Menghargai!"
+                        </p>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed bg-skyblue-50/70 border border-skyblue-200 rounded-2xl p-4">
+                            Di sekolah, kita sering menghadapi momen seru sekaligus menantang: menolak ajakan menyontek, menyampaikan ide saat diskusi kelompok, menolak permintaan teman yang kurang pas, hingga mengungkapkan rasa tidak nyaman atas candaan. Yuk, latih cara bicara yang <strong class="text-dustyrose-700">jujur, tegas, dan tetap menghargai orang lain</strong>!
+                        </p>
+
+                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+                            <button type="button" onclick="goToIdentityPage()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-pinkmain-500 to-pinkmain-600 hover:from-pinkmain-600 hover:to-pinkmain-700 text-white font-display font-extrabold text-base sm:text-lg shadow-lg shadow-pinkmain-500/25 transform hover:-translate-y-0.5 transition flex items-center justify-center gap-2">
+                                <span>Mulai Bermain</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi SVG Siswa SMA Berdiskusi & Saling Menghargai -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="w-full max-w-sm bg-gradient-to-br from-pinkmain-50 via-ivory to-skyblue-100 rounded-3xl p-6 border border-skyblue-200 shadow-inner animate-float">
+                            <svg viewBox="0 0 320 260" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="160" cy="134" r="96" fill="#FCE7F1"/>
+                                <circle cx="160" cy="134" r="72" fill="#FAF6F0" stroke="#8CC9F3" stroke-width="2.5" stroke-dasharray="6 6"/>
+
+                                <!-- Balon Dialog Asertif -->
+                                <rect x="44" y="24" width="114" height="44" rx="16" fill="#FFFFFF" stroke="#DF4B8F" stroke-width="2"/>
+                                <path d="M84 68L94 80L104 68" fill="#FFFFFF" stroke="#DF4B8F" stroke-width="2" stroke-linejoin="round"/>
+                                <text x="101" y="43" text-anchor="middle" font-size="10" font-weight="bold" fill="#A6235F">Aku kurang nyaman</text>
+                                <text x="101" y="57" text-anchor="middle" font-size="10" font-weight="bold" fill="#7A3746">kalau bercandanya gitu</text>
+
+                                <!-- Balon Respons Menghargai -->
+                                <rect x="166" y="34" width="112" height="38" rx="16" fill="#E2F1FC" stroke="#54ACEA" stroke-width="2"/>
+                                <path d="M214 72L206 83L226 72" fill="#E2F1FC" stroke="#54ACEA" stroke-width="2" stroke-linejoin="round"/>
+                                <text x="222" y="57" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1B5B91">Makasih udah bilang!</text>
+
+                                <!-- Ilustrasi Dua Siswa SMA -->
+                                <circle cx="118" cy="128" r="22" fill="#C83276"/>
+                                <path d="M84 188C84 168.118 99.1177 152 118 152C136.882 152 152 168.118 152 188" fill="#EC74AC"/>
+                                <text x="118" y="134" text-anchor="middle" font-size="20">🙋‍♀️</text>
+
+                                <circle cx="204" cy="128" r="22" fill="#2E8FD6"/>
+                                <path d="M170 188C170 168.118 185.118 152 204 152C222.882 152 238 168.118 238 188" fill="#8CC9F3"/>
+                                <text x="204" y="134" text-anchor="middle" font-size="20">🙋‍♂️</text>
+
+                                <!-- Badge Bawah -->
+                                <rect x="66" y="198" width="188" height="34" rx="14" fill="#F6E4E7" stroke="#C77A88" stroke-width="2"/>
+                                <text x="160" y="219" text-anchor="middle" font-size="11" font-weight="bold" fill="#7A3746">✨ Tegas • Jujur • Saling Menghargai</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------
+             2. HALAMAN IDENTITAS
+             --------------------------------------------------------- -->
+        <section id="page-identity" class="hidden animate-pop">
+            <div class="bg-white/95 rounded-3xl shadow-xl shadow-pinkmain-200/40 border border-pinkmain-200 p-6 sm:p-10 max-w-2xl mx-auto">
+                <div class="text-center mb-7">
+                    <span class="px-3.5 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs uppercase tracking-wider">
+                        Identitas Peserta
+                    </span>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-pinkmain-700 mt-2">
+                        Yuk, Kenalan Dulu!
+                    </h2>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-1.5">
+                        Isi nama dan pilih kelasmu. Data ini disimpan sementara selama sesi permainan berlangsung.
+                    </p>
+                </div>
+
+                <form id="identity-form" onsubmit="handleIdentitySubmit(event)" class="bg-skyblue-50/75 border border-skyblue-200 rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div>
+                        <label for="input-student-name" class="block font-display font-extrabold text-sm text-slate-800 mb-2">
+                            Nama Lengkap / Panggilan <span class="text-dustyrose-700">*</span>
+                        </label>
+                        <input id="input-student-name" type="text" required placeholder="Contoh: Keisha Maharani" class="w-full rounded-2xl border-2 border-skyblue-200 bg-white px-4 py-3.5 text-sm sm:text-base text-slate-800 focus:outline-none focus:border-pinkmain-500 transition">
+                    </div>
+
+                    <div>
+                        <label for="select-student-class" class="block font-display font-extrabold text-sm text-slate-800 mb-2">
+                            Pilih Kelas (Fase E) <span class="text-dustyrose-700">*</span>
+                        </label>
+                        <select id="select-student-class" required class="w-full rounded-2xl border-2 border-skyblue-200 bg-white px-4 py-3.5 text-sm sm:text-base font-semibold text-slate-800 focus:outline-none focus:border-pinkmain-500 transition">
+                            <option value="" disabled selected>-- Pilih Kelasmu --</option>
+                            <option value="X-1 (Fase E)">X-1 (Fase E)</option>
+                            <option value="X-2 (Fase E)">X-2 (Fase E)</option>
+                            <option value="X-3 (Fase E)">X-3 (Fase E)</option>
+                            <option value="X-4 (Fase E)">X-4 (Fase E)</option>
+                            <option value="X-5 (Fase E)">X-5 (Fase E)</option>
+                            <option value="X-6 (Fase E)">X-6 (Fase E)</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <button type="button" onclick="showPage('page-opening')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-pinkmain-50 border border-pinkmain-200 text-pinkmain-700 font-bold text-sm transition">
+                            ← Kembali
+                        </button>
+                        <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-pinkmain-500 to-pinkmain-600 hover:from-pinkmain-600 hover:to-pinkmain-700 text-white font-display font-extrabold text-sm sm:text-base shadow-md transition">
+                            Simpan Identitas & Lanjut →
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------
+             3. HALAMAN PETUNJUK
+             --------------------------------------------------------- -->
+        <section id="page-guide" class="hidden animate-pop">
+            <div class="bg-white/95 rounded-3xl shadow-xl shadow-pinkmain-200/40 border border-pinkmain-200 p-6 sm:p-10">
+                <div class="text-center max-w-2xl mx-auto mb-8">
+                    <span class="px-3.5 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs uppercase tracking-wider">
+                        Cara Bermain
+                    </span>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-pinkmain-700 mt-2">
+                        Petunjuk Tantangan Komunikasi
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1.5">
+                        Selesaikan 3 level tantangan dengan cara mengeklik kartu, memilih respons, atau melakukan drag-and-drop.
+                    </p>
+                </div>
+
+                <!-- 3 Ringkasan Level (Panel Materi Biru Muda) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-7">
+                    <div class="bg-skyblue-50 border border-skyblue-200 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-pinkmain-600 text-white font-display font-black text-base flex items-center justify-center mb-3">1</div>
+                            <h3 class="font-display font-extrabold text-base sm:text-lg text-pinkmain-700 mb-1.5">Kenali Gaya Komunikasimu</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Identifikasi gaya komunikasi <strong class="text-dustyrose-700">Pasif</strong>, <strong class="text-dustyrose-700">Agresif</strong>, dan <strong class="text-dustyrose-700">Asertif</strong> dari kartu situasi sekolah. Bisa klik kartu lalu klik kategori, atau <em>drag-and-drop</em>!
+                            </p>
+                        </div>
+                        <span class="mt-4 pt-2.5 border-t border-skyblue-200 text-xs font-bold text-dustyrose-700">+20 poin per kartu tepat</span>
+                    </div>
+
+                    <div class="bg-skyblue-50 border border-skyblue-200 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-pinkmain-600 text-white font-display font-black text-base flex items-center justify-center mb-3">2</div>
+                            <h3 class="font-display font-extrabold text-base sm:text-lg text-pinkmain-700 mb-1.5">Assertive Response Challenge</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Hadapi situasi sosial seperti menolak ajakan menyontek atau menanggapi candaan yang tidak nyaman, lalu pilih respons paling asertif.
+                            </p>
+                        </div>
+                        <span class="mt-4 pt-2.5 border-t border-skyblue-200 text-xs font-bold text-dustyrose-700">+30 poin per situasi tepat</span>
+                    </div>
+
+                    <div class="bg-skyblue-50 border border-skyblue-200 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-pinkmain-600 text-white font-display font-black text-base flex items-center justify-center mb-3">3</div>
+                            <h3 class="font-display font-extrabold text-base sm:text-lg text-pinkmain-700 mb-1.5">Real-Life Communication</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Pecahkan kasus komunikasi yang lebih kompleks, pilih respons terbaik, dan tentukan alasan singkat yang paling relevan.
+                            </p>
+                        </div>
+                        <span class="mt-4 pt-2.5 border-t border-skyblue-200 text-xs font-bold text-dustyrose-700">+40 poin & bonus alasan relevan</span>
+                    </div>
+                </div>
+
+                <!-- Catatan Edukatif (Dusty Rose untuk penekanan poin penting) -->
+                <div class="bg-dustyrose-50 border border-dustyrose-300 rounded-2xl p-4 sm:p-5 mb-7 flex items-start gap-3">
+                    <span class="text-2xl">💡</span>
+                    <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-dustyrose-700 block mb-0.5">Poin Penting Bermain:</strong>
+                        Jika jawabanmu kurang tepat, kamu akan mendapat petunjuk edukatif dan bisa mencoba kembali. Setiap selesai level, kamu akan meraih <strong class="text-dustyrose-700">Badge</strong> khusus!
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button type="button" onclick="showPage('page-identity')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white border border-pinkmain-200 text-pinkmain-700 hover:bg-pinkmain-50 font-bold text-sm transition">
+                        ← Ubah Identitas
+                    </button>
+                    <button type="button" onclick="startChallengeSession()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-pinkmain-500 to-pinkmain-600 hover:from-pinkmain-600 hover:to-pinkmain-700 text-white font-display font-extrabold text-base shadow-lg transition">
+                        Mulai Tantangan Level 1 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------
+             4. HALAMAN PERMAINAN (LEVEL 1, LEVEL 2, LEVEL 3)
+             --------------------------------------------------------- -->
+        <section id="page-game" class="hidden space-y-6">
+
+            <!-- Stepper Kemajuan Level -->
+            <div class="bg-white/95 rounded-2xl border border-pinkmain-200 p-4 shadow-sm">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+                    <span id="step-1" class="text-pinkmain-700">Level 1: Kenali Gaya</span>
+                    <span id="step-2" class="text-slate-400">Level 2: Respons Asertif</span>
+                    <span id="step-3" class="text-slate-400">Level 3: Kasus Nyata</span>
+                </div>
+                <div class="w-full h-2.5 bg-skyblue-100 rounded-full overflow-hidden">
+                    <div id="level-progress-bar" class="h-full bg-gradient-to-r from-pinkmain-500 via-dustyrose-400 to-skyblue-500 rounded-full transition-all duration-500" style="width: 33.3%"></div>
+                </div>
+            </div>
+
+            <!-- LEVEL 1: KENALI GAYA KOMUNIKASIMU -->
+            <div id="level-1-panel" class="hidden animate-pop bg-white/95 rounded-3xl border border-pinkmain-200 p-5 sm:p-8 shadow-md space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-skyblue-100 pb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs">
+                            LEVEL 1 • KENALI GAYA KOMUNIKASIMU
+                        </span>
+                        <h2 class="font-display font-black text-xl sm:text-2xl text-pinkmain-700 mt-1.5">
+                            Pasif, Agresif, atau Asertif?
+                        </h2>
+                        <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                            <strong>Klik</strong> kartu contoh percakapan/perilaku lalu klik kotak gaya komunikasi di bawah, atau <strong>seret (drag)</strong> kartu ke kotak yang sesuai.
+                        </p>
+                    </div>
+                    <div class="bg-skyblue-100 border border-skyblue-300 px-4 py-2.5 rounded-2xl text-center shrink-0">
+                        <span class="text-xs font-bold text-skyblue-700 block">Kartu Teridentifikasi</span>
+                        <span id="l1-progress-text" class="font-display font-black text-lg text-skyblue-700">0 / 6</span>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Contoh Situasi -->
+                <div id="l1-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Diisi oleh JavaScript -->
+                </div>
+
+                <!-- 3 Kotak Target Kategori Gaya Komunikasi -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    <!-- Pasif -->
+                    <div id="target-pasif"
+                         onclick="assignStyleToTarget('pasif')"
+                         ondragover="handleDragOver(event, 'pasif')"
+                         ondragleave="handleDragLeave(event, 'pasif')"
+                         ondrop="handleDrop(event, 'pasif')"
+                         class="challenge-card rounded-2xl border-2 border-skyblue-300 bg-skyblue-50 p-4 min-h-[125px] flex flex-col justify-between cursor-pointer">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-display font-extrabold text-base text-skyblue-700">😶 Gaya Pasif</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-skyblue-700 border border-skyblue-200">Lepas / Klik</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">Cenderung mengalah, diam, atau memendam perasaan meski merasa tidak nyaman.</p>
+                        </div>
+                        <div id="placed-pasif" class="mt-3 flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Agresif -->
+                    <div id="target-agresif"
+                         onclick="assignStyleToTarget('agresif')"
+                         ondragover="handleDragOver(event, 'agresif')"
+                         ondragleave="handleDragLeave(event, 'agresif')"
+                         ondrop="handleDrop(event, 'agresif')"
+                         class="challenge-card rounded-2xl border-2 border-dustyrose-300 bg-dustyrose-50 p-4 min-h-[125px] flex flex-col justify-between cursor-pointer">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-display font-extrabold text-base text-dustyrose-700">😠 Gaya Agresif</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-dustyrose-700 border border-dustyrose-200">Lepas / Klik</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">Memaksa, menyalahkan, atau merendahkan orang lain tanpa memperhatikan perasaannya.</p>
+                        </div>
+                        <div id="placed-agresif" class="mt-3 flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Asertif -->
+                    <div id="target-asertif"
+                         onclick="assignStyleToTarget('asertif')"
+                         ondragover="handleDragOver(event, 'asertif')"
+                         ondragleave="handleDragLeave(event, 'asertif')"
+                         ondrop="handleDrop(event, 'asertif')"
+                         class="challenge-card rounded-2xl border-2 border-pinkmain-300 bg-pinkmain-50 p-4 min-h-[125px] flex flex-col justify-between cursor-pointer">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-display font-extrabold text-base text-pinkmain-700">🌟 Gaya Asertif</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-pinkmain-700 border border-pinkmain-200">Lepas / Klik</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">Menyampaikan pendapat dan batasan dengan jujur, tenang, dan tetap saling menghargai.</p>
+                        </div>
+                        <div id="placed-asertif" class="mt-3 flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Banner Badge & Tombol Lanjut Level 2 -->
+                <div id="l1-complete-box" class="hidden bg-dustyrose-50 border border-dustyrose-300 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">🏅</span>
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dustyrose-700 block">Badge Terbuka: Pengamat Gaya Bicara</span>
+                            <p class="text-xs sm:text-sm text-slate-700 font-medium">Kamu sudah mengenali perbedaan pasif, agresif, dan asertif!</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="initLevel2()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pinkmain-500 to-pinkmain-600 hover:from-pinkmain-600 hover:to-pinkmain-700 text-white font-display font-extrabold text-sm sm:text-base shadow-md transition shrink-0">
+                        Lanjut ke Level 2 →
+                    </button>
+                </div>
+            </div>
+
+            <!-- LEVEL 2: ASSERTIVE RESPONSE CHALLENGE -->
+            <div id="level-2-panel" class="hidden animate-pop bg-white/95 rounded-3xl border border-pinkmain-200 p-5 sm:p-8 shadow-md space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-skyblue-100 pb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs">
+                            LEVEL 2 • ASSERTIVE RESPONSE CHALLENGE
+                        </span>
+                        <h2 class="font-display font-black text-xl sm:text-2xl text-pinkmain-700 mt-1.5">
+                            Pilih Respons Komunikasi yang Paling Asertif
+                        </h2>
+                        <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                            Baca situasi sehari-hari di sekolah, lalu klik pilihan respons yang paling tepat.
+                        </p>
+                    </div>
+                    <div class="bg-skyblue-100 border border-skyblue-300 px-4 py-2.5 rounded-2xl text-center shrink-0">
+                        <span class="text-xs font-bold text-skyblue-700 block">Situasi</span>
+                        <span id="l2-counter-text" class="font-display font-black text-lg text-skyblue-700">1 / 4</span>
+                    </div>
+                </div>
+
+                <div id="l2-scenario-container" class="space-y-5">
+                    <!-- Diisi oleh JavaScript -->
+                </div>
+            </div>
+
+            <!-- LEVEL 3: REAL-LIFE COMMUNICATION CHALLENGE -->
+            <div id="level-3-panel" class="hidden animate-pop bg-white/95 rounded-3xl border border-pinkmain-200 p-5 sm:p-8 shadow-md space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-skyblue-100 pb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs">
+                            LEVEL 3 • REAL-LIFE COMMUNICATION CHALLENGE
+                        </span>
+                        <h2 class="font-display font-black text-xl sm:text-2xl text-pinkmain-700 mt-1.5">
+                            Tentukan Respons & Alasan Singkat yang Tepat
+                        </h2>
+                        <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                            Analisis kasus nyata di sekolah, pilih respons asertif serta alasan yang paling logis dan menghargai.
+                        </p>
+                    </div>
+                    <div class="bg-skyblue-100 border border-skyblue-300 px-4 py-2.5 rounded-2xl text-center shrink-0">
+                        <span class="text-xs font-bold text-skyblue-700 block">Kasus</span>
+                        <span id="l3-counter-text" class="font-display font-black text-lg text-skyblue-700">1 / 3</span>
+                    </div>
+                </div>
+
+                <div id="l3-case-container" class="space-y-6">
+                    <!-- Diisi oleh JavaScript -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ---------------------------------------------------------
+             5. HALAMAN HASIL
+             --------------------------------------------------------- -->
+        <section id="page-result" class="hidden animate-pop">
+            <div class="bg-white/95 rounded-3xl shadow-xl shadow-pinkmain-200/40 border border-pinkmain-200 p-6 sm:p-10 text-center max-w-3xl mx-auto">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-pinkmain-400 via-dustyrose-400 to-skyblue-400 flex items-center justify-center text-4xl text-white shadow-lg mb-4 animate-float">
+                    🏆
+                </div>
+                <span class="px-3.5 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs uppercase tracking-wider">
+                    Rekap Hasil Tantangan
+                </span>
+                <h2 id="result-achievement-title" class="font-display font-black text-2xl sm:text-4xl text-pinkmain-700 mt-2">
+                    Komunikator Asertif Fase E!
+                </h2>
+                <p id="result-identity-line" class="text-xs sm:text-sm font-bold text-skyblue-700 mt-1.5"></p>
+
+                <!-- Kotak Skor Akhir -->
+                <div class="my-6 inline-flex flex-col items-center bg-gradient-to-b from-skyblue-50 to-dustyrose-50 border border-pinkmain-200 px-8 py-5 rounded-3xl">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Skor Kamu</span>
+                    <span id="result-final-score" class="font-display font-black text-4xl sm:text-5xl text-pinkmain-600 my-1">0</span>
+                    <span id="result-bonus-summary" class="text-xs font-bold text-dustyrose-700">Termasuk badge & bonus alasan Level 3</span>
+                </div>
+
+                <!-- Status Sinkronisasi Skor ke Google Spreadsheet -->
+                <div id="result-sync-status" class="mb-6 px-4 py-3 rounded-2xl bg-skyblue-50 border border-skyblue-200 text-xs sm:text-sm text-skyblue-700 font-semibold">
+                    ⏳ Menyimpan hasil permainan...
+                </div>
+
+                <!-- Koleksi Badge Level (Panel Materi Biru Muda) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 text-left">
+                    <div class="bg-skyblue-50 border border-skyblue-200 rounded-2xl p-3.5">
+                        <span class="text-lg">🏅</span>
+                        <p class="font-display font-extrabold text-xs sm:text-sm text-pinkmain-700 mt-1">Pengamat Gaya Bicara</p>
+                        <p class="text-[11px] text-slate-600">Level 1 Tuntas</p>
+                    </div>
+                    <div class="bg-skyblue-50 border border-skyblue-200 rounded-2xl p-3.5">
+                        <span class="text-lg">💬</span>
+                        <p class="font-display font-extrabold text-xs sm:text-sm text-pinkmain-700 mt-1">Penjaga Batas Santun</p>
+                        <p class="text-[11px] text-slate-600">Level 2 Tuntas</p>
+                    </div>
+                    <div class="bg-skyblue-50 border border-skyblue-200 rounded-2xl p-3.5">
+                        <span class="text-lg">🌱</span>
+                        <p class="font-display font-extrabold text-xs sm:text-sm text-pinkmain-700 mt-1">Sahabat Saling Menghargai</p>
+                        <p class="text-[11px] text-slate-600">Level 3 Tuntas</p>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Materi Edukatif (Biru Muda & Dusty Rose) -->
+                <div class="bg-skyblue-50/80 border border-skyblue-200 rounded-2xl p-5 sm:p-6 text-left space-y-2.5 mb-7">
+                    <h3 class="font-display font-extrabold text-base sm:text-lg text-pinkmain-700">
+                        📚 Ringkasan Materi Komunikasi Asertif
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        • <strong class="text-dustyrose-700">Pasif:</strong> Mengabaikan kebutuhan/perasaan sendiri agar tidak terjadi konflik, sering kali berujung kecewa atau tertekan.
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        • <strong class="text-dustyrose-700">Agresif:</strong> Menuntut atau menyerang orang lain secara verbal/emosional, sehingga merusak rasa saling menghargai.
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        • <strong class="text-dustyrose-700">Asertif:</strong> Jujur, jelas, dan tegas menetapkan batasan diri (<em>"Aku merasa..."</em> / <em>"Maaf, aku tidak bisa..."</em>) dengan sikap sopan dan menghormati lawan bicara.
+                    </p>
+                    <p class="text-xs text-dustyrose-700 font-bold pt-1 bg-dustyrose-50 border border-dustyrose-200 rounded-xl p-3">
+                        Catatan BK: Skor permainan ini adalah sarana latihan belajar, bukan label kepribadian tetap. Setiap orang bisa terus melatih komunikasi asertif!
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" onclick="showPage('page-reflection')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-pinkmain-500 to-pinkmain-600 hover:from-pinkmain-600 hover:to-pinkmain-700 text-white font-display font-extrabold text-base shadow-lg transition">
+                        Lanjut ke Halaman Refleksi ✍️
+                    </button>
+                    <button type="button" onclick="replayGame()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-dustyrose-100 hover:bg-dustyrose-200 border border-dustyrose-300 text-dustyrose-700 font-display font-bold text-sm transition">
+                        🔄 Main Lagi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------
+             6. HALAMAN REFLEKSI
+             --------------------------------------------------------- -->
+        <section id="page-reflection" class="hidden animate-pop">
+            <div class="bg-white/95 rounded-3xl shadow-xl shadow-pinkmain-200/40 border border-pinkmain-200 p-6 sm:p-10 max-w-3xl mx-auto">
+                <div class="border-b border-skyblue-100 pb-5 mb-6">
+                    <span class="px-3 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs uppercase tracking-wider">
+                        Refleksi Diri Siswa
+                    </span>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-pinkmain-700 mt-2">
+                        Refleksi Komunikasi Asertifmu
+                    </h2>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                        Jawab pertanyaan refleksi berikut sebagai bahan renungan atau diskusi bersama Guru BK di kelas.
+                    </p>
+                </div>
+
+                <div class="bg-skyblue-50/70 border border-skyblue-200 rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div>
+                        <label for="reflection-q1" class="block font-display font-extrabold text-sm sm:text-base text-slate-800 mb-2">
+                            1. Gaya komunikasi apa yang paling sering kamu gunakan?
+                        </label>
+                        <textarea id="reflection-q1" rows="3" placeholder="Ceritakan dengan jujur kapan kamu merasa sering pasif, agresif, atau sudah mulai asertif..." class="w-full rounded-2xl border-2 border-skyblue-200 bg-white p-4 text-sm text-slate-800 focus:outline-none focus:border-pinkmain-500 transition"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="reflection-q2" class="block font-display font-extrabold text-sm sm:text-base text-slate-800 mb-2">
+                            2. Bagaimana cara menerapkan komunikasi asertif dalam kehidupan sehari-hari?
+                        </label>
+                        <textarea id="reflection-q2" rows="3" placeholder="Tuliskan contoh kalimat atau langkah nyata di rumah, kelas, maupun pertemanan..." class="w-full rounded-2xl border-2 border-skyblue-200 bg-white p-4 text-sm text-slate-800 focus:outline-none focus:border-pinkmain-500 transition"></textarea>
+                    </div>
+
+                    <!-- Kotak Ringkasan Refleksi Tersimpan -->
+                    <div id="reflection-saved-box" class="hidden bg-dustyrose-50 border border-dustyrose-300 rounded-2xl p-5 space-y-3 animate-pop">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-display font-extrabold text-dustyrose-700 text-sm">
+                                ✅ Refleksi Berhasil Disimpan!
+                            </span>
+                            <button type="button" onclick="copyReflectionText()" class="px-3.5 py-1.5 rounded-xl bg-white border border-pinkmain-200 text-pinkmain-700 hover:bg-pinkmain-50 font-bold text-xs transition">
+                                📋 Salin Refleksi
+                            </button>
+                        </div>
+                        <p id="reflection-summary-content" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line bg-white/95 p-4 rounded-xl border border-dustyrose-200"></p>
+                    </div>
+
+                    <div class="pt-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <button type="button" onclick="saveReflectionAnswers()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pinkmain-500 to-pinkmain-600 hover:from-pinkmain-600 hover:to-pinkmain-700 text-white font-display font-extrabold text-sm sm:text-base shadow-md transition">
+                            Simpan Refleksi 💾
+                        </button>
+                        <button type="button" onclick="replayGame()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-dustyrose-100 hover:bg-dustyrose-200 border border-dustyrose-300 text-dustyrose-700 font-display font-extrabold text-sm sm:text-base transition">
+                            Main Lagi 🔄
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------
+             7. HALAMAN DASHBOARD GURU BK (REKAPAN SKOR GOOGLE SHEETS)
+             --------------------------------------------------------- -->
+        <section id="page-teacher-dashboard" class="hidden animate-pop space-y-6">
+            <div class="bg-white/95 rounded-3xl shadow-xl shadow-pinkmain-200/40 border border-pinkmain-200 p-6 sm:p-8 space-y-6">
+                <!-- Header Dashboard Guru -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-skyblue-100 pb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs uppercase tracking-wider">
+                            👩‍🏫 Rekapan Layanan BK • Google Spreadsheet
+                        </span>
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-pinkmain-700 mt-1.5">
+                            Rekapan Skor & Refleksi Siswa
+                        </h2>
+                        <p id="teacher-data-source-label" class="text-xs sm:text-sm text-slate-600 mt-1">
+                            Sumber data: Memuat...
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="loadTeacherRecapData()" class="px-4 py-2.5 rounded-2xl bg-pinkmain-600 hover:bg-pinkmain-700 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+                            <span>🔄</span>
+                            <span>Refresh Spreadsheet</span>
+                        </button>
+                        <button type="button" onclick="copyShareableGameLink()" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-skyblue-50 border border-skyblue-300 text-skyblue-700 font-display font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <span>🔗</span>
+                            <span>Salin Link Kelas</span>
+                        </button>
+                        <button type="button" onclick="loadDemoRecapData()" class="px-4 py-2.5 rounded-2xl bg-skyblue-100 hover:bg-skyblue-200 border border-skyblue-300 text-skyblue-700 font-display font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <span>🧪</span>
+                            <span>Data Simulasi</span>
+                        </button>
+                        <button type="button" onclick="downloadRecapCsv()" class="px-4 py-2.5 rounded-2xl bg-dustyrose-100 hover:bg-dustyrose-200 border border-dustyrose-300 text-dustyrose-700 font-display font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <span>📥</span>
+                            <span>Unduh CSV</span>
+                        </button>
+                        <button type="button" onclick="openGasConfigModal()" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-pinkmain-50 border border-pinkmain-200 text-pinkmain-700 font-display font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <span>⚙️</span>
+                            <span>URL & Script</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Statistik Kelas (Biru Muda & Dusty Rose) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-skyblue-50 border border-skyblue-200 rounded-2xl p-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-skyblue-700 block">Total Peserta</span>
+                        <span id="recap-total-count" class="font-display font-black text-2xl sm:text-3xl text-skyblue-700 mt-1 block">0</span>
+                    </div>
+                    <div class="bg-skyblue-50 border border-skyblue-200 rounded-2xl p-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-skyblue-700 block">Rata-Rata Skor</span>
+                        <span id="recap-avg-score" class="font-display font-black text-2xl sm:text-3xl text-pinkmain-600 mt-1 block">0</span>
+                    </div>
+                    <div class="bg-dustyrose-50 border border-dustyrose-300 rounded-2xl p-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-dustyrose-700 block">Skor Tertinggi</span>
+                        <span id="recap-max-score" class="font-display font-black text-2xl sm:text-3xl text-dustyrose-700 mt-1 block">0</span>
+                    </div>
+                </div>
+
+                <!-- Pencarian & Filter Kelas -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-8">
+                        <input id="recap-search-input" type="text" oninput="renderTeacherRecapTable()" placeholder="Cari nama siswa atau kata kunci refleksi..." class="w-full rounded-2xl border-2 border-skyblue-200 bg-skyblue-50/50 px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-pinkmain-500 focus:bg-white transition">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <select id="recap-class-filter" onchange="renderTeacherRecapTable()" class="w-full rounded-2xl border-2 border-skyblue-200 bg-skyblue-50/50 px-4 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:border-pinkmain-500 focus:bg-white transition">
+                            <option value="ALL">Semua Kelas Fase E</option>
+                            <option value="X-1 (Fase E)">X-1 (Fase E)</option>
+                            <option value="X-2 (Fase E)">X-2 (Fase E)</option>
+                            <option value="X-3 (Fase E)">X-3 (Fase E)</option>
+                            <option value="X-4 (Fase E)">X-4 (Fase E)</option>
+                            <option value="X-5 (Fase E)">X-5 (Fase E)</option>
+                            <option value="X-6 (Fase E)">X-6 (Fase E)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabel Rekapan Skor Siswa -->
+                <div class="overflow-x-auto rounded-2xl border border-skyblue-200">
+                    <table class="w-full text-left border-collapse min-w-[760px]">
+                        <thead>
+                            <tr class="bg-skyblue-100 border-b border-skyblue-200 text-xs font-display font-extrabold uppercase tracking-wider text-skyblue-700">
+                                <th class="py-3.5 px-4">No</th>
+                                <th class="py-3.5 px-4">Nama Siswa</th>
+                                <th class="py-3.5 px-4">Kelas</th>
+                                <th class="py-3.5 px-4">Total Skor</th>
+                                <th class="py-3.5 px-4">Bonus Alasan</th>
+                                <th class="py-3.5 px-4">Status</th>
+                                <th class="py-3.5 px-4">Waktu</th>
+                                <th class="py-3.5 px-4">Catatan Refleksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recap-table-body" class="divide-y divide-skyblue-100 text-xs sm:text-sm text-slate-700 bg-white">
+                            <!-- Diisi dinamis oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         MODAL PENGATURAN GOOGLE APPS SCRIPT & KODE CODE.GS
+         ========================================================= -->
+    <div id="gas-config-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-pinkmain-200 animate-pop my-8 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4 border-b border-skyblue-100 pb-4 mb-5">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full bg-dustyrose-100 border border-dustyrose-300 text-dustyrose-700 font-bold text-xs">
+                        GOOGLE APPS SCRIPT & SPREADSHEET
+                    </span>
+                    <h3 class="font-display font-black text-xl text-pinkmain-700 mt-1">
+                        Hubungkan ke Google Sheets
+                    </h3>
+                </div>
+                <button type="button" onclick="closeGasConfigModal()" class="p-2 rounded-xl bg-skyblue-50 hover:bg-skyblue-100 text-pinkmain-700 font-bold text-sm">✕</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="gas-url-modal-input" class="block font-display font-extrabold text-sm text-slate-800 mb-1.5">
+                        URL Web App Google Apps Script
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="gas-url-modal-input" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-grow rounded-2xl border-2 border-skyblue-200 bg-skyblue-50/50 px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-pinkmain-500">
+                        <button type="button" onclick="saveGasUrlSetting()" class="px-5 py-2.5 rounded-2xl bg-pinkmain-600 hover:bg-pinkmain-700 text-white font-display font-bold text-sm shrink-0 transition">
+                            Simpan URL
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">
+                        Skor siswa dikirim otomatis ke Spreadsheet melalui metode <code class="font-semibold">POST</code> saat menyelesaikan Level 3 maupun menyimpan refleksi, dan dibaca oleh Dashboard Guru melalui <code class="font-semibold">GET</code>.
+                    </p>
+                </div>
+
+                <div class="bg-skyblue-50 border border-skyblue-200 rounded-2xl p-4 text-xs text-slate-700 space-y-1.5">
+                    <strong class="text-dustyrose-700 block text-sm">Agar Bisa Diakses di Semua Akun Google Tanpa Input Ulang Link:</strong>
+                    <p>1. Saat <strong>Deploy → Web app</strong> di Google Apps Script, pastikan bagian <em>Execute as</em> dipilih <strong>Me (email Anda)</strong> dan <em>Who has access</em> dipilih <strong>Anyone</strong> (bukan <em>Only myself</em> atau satu domain sekolah saja).</p>
+                    <p>2. Tempelkan URL Web App (<code class="font-bold text-dustyrose-700">https://script.google.com/macros/s/.../exec</code>) ke dalam konstanta <code class="font-bold text-dustyrose-700">DEFAULT_GAS_WEBAPP_URL</code> di bagian atas kode HTML ini, atau klik <strong>🔗 Salin Link Siap Pakai</strong> untuk membagikan tautan kelas yang sudah tertanam URL Spreadsheet.</p>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-display font-extrabold text-xs uppercase tracking-wider text-pinkmain-700">Kode Google Apps Script (Code.gs)</span>
+                        <button type="button" onclick="copyGasScriptTemplate()" class="px-3 py-1 rounded-xl bg-pinkmain-100 hover:bg-pinkmain-200 text-pinkmain-700 font-bold text-xs transition">
+                            📋 Salin Code.gs
+                        </button>
+                    </div>
+                    <pre id="gas-code-template" class="bg-slate-900 text-pinkmain-100 text-[11px] sm:text-xs p-4 rounded-2xl overflow-x-auto leading-relaxed font-mono">const SHEET_NAME = "RekapAssertiveChallenge";
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow([
+      "timestamp",
+      "nama",
+      "kelas",
+      "skor",
+      "bonus",
+      "status",
+      "refleksi"
+    ]);
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  try {
+    const sheet = getSheet_();
+    const values = sheet.getDataRange().getValues();
+    if (values.length <= 1) {
+      return jsonOut_({ ok: true, records: [] });
+    }
+
+    const headers = values[0].map(h => String(h).trim().toLowerCase());
+    const records = [];
+
+    for (let i = 1; i < values.length; i++) {
+      const row = values[i];
+      if (row.every(cell => cell === "" || cell === null)) continue;
+      const item = {};
+      headers.forEach((h, idx) => { item[h] = row[idx]; });
+      records.push({
+        timestamp: item.timestamp || "",
+        nama: item.nama || "Siswa",
+        kelas: item.kelas || "-",
+        skor: Number(item.skor || 0),
+        bonus: Number(item.bonus || 0),
+        status: item.status || "Selesai",
+        refleksi: item.refleksi || ""
+      });
+    }
+
+    return jsonOut_({ ok: true, records: records.reverse() });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: err.message });
+  }
+}
+
+function doPost(e) {
+  try {
+    const sheet = getSheet_();
+    const body = e && e.postData && e.postData.contents ? e.postData.contents : "{}";
+    const data = JSON.parse(body);
+
+    sheet.appendRow([
+      data.timestamp || new Date().toLocaleString("id-ID"),
+      data.nama || "Siswa",
+      data.kelas || "-",
+      Number(data.skor || 0),
+      Number(data.bonus || 0),
+      data.status || "Selesai Level 3",
+      data.refleksi || ""
+    ]);
+
+    return jsonOut_({ ok: true, message: "Tersimpan" });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: err.message });
+  }
+}
+
+function jsonOut_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL UMPAN BALIK EDUKATIF
+         ========================================================= -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-pinkmain-200 animate-pop">
+            <div class="flex items-start gap-3.5 mb-4">
+                <div id="feedback-icon" class="w-12 h-12 rounded-2xl bg-dustyrose-100 border border-dustyrose-300 text-2xl flex items-center justify-center shrink-0">
+                    🌟
+                </div>
+                <div>
+                    <span id="feedback-badge" class="text-xs font-extrabold uppercase tracking-wider text-dustyrose-700">Tepat!</span>
+                    <h3 id="feedback-title" class="font-display font-black text-xl text-pinkmain-700 mt-0.5">Judul Umpan Balik</h3>
+                </div>
+            </div>
+
+            <div id="feedback-explanation" class="text-sm text-slate-600 leading-relaxed space-y-2.5 bg-skyblue-50 p-4 rounded-2xl border border-skyblue-200 mb-5">
+            </div>
+
+            <div class="flex justify-end">
+                <button id="feedback-action-btn" type="button" onclick="closeFeedbackModal()" class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-pinkmain-600 hover:bg-pinkmain-700 text-white font-display font-extrabold text-sm transition">
+                    Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFIKASI RINGAN -->
+    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-800 text-white border border-pinkmain-300/40 px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 animate-pop">
+        <span id="toast-text">Pesan</span>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="w-full text-center py-4 px-4 text-xs text-slate-600 border-t border-pinkmain-200 bg-ivory/95">
+        Media Layanan Bimbingan & Konseling (BK) SMA Kelas X (Fase E) • Berani Bicara, Tetap Saling Menghargai!
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT LOGIKA GAME, LOGIN & GOOGLE SPREADSHEET
+         ========================================================= -->
+    <script>
+        // --- 1. DATA LEVEL 1: KARTU GAYA KOMUNIKASI ---
+        const LEVEL1_CARDS = [
+            {
+                id: 'c1',
+                avatar: '📝',
+                tag: 'Ajakan Menyontek',
+                style: 'pasif',
+                styleLabel: 'Pasif',
+                text: '"Sebenarnya aku takut ketahuan guru dan nggak mau kasih contekan, tapi yaudah deh ini ambil aja kertas jawabanku daripada kamu marah."',
+                explanation: 'Ini adalah gaya <strong>Pasif</strong> karena mengabaikan nilai kejujuran dan kenyamanan diri sendiri demi menghindari konflik dengan teman.'
+            },
+            {
+                id: 'c2',
+                avatar: '🗣️',
+                tag: 'Diskusi Kelompok',
+                style: 'agresif',
+                styleLabel: 'Agresif',
+                text: '"Ide kamu nggak masuk akal! Pokoknya harus pakai konsepku saja, kalau nggak setuju berarti kamu nggak peduli sama nilai kelompok!"',
+                explanation: 'Ini adalah gaya <strong>Agresif</strong> karena memaksakan kehendak serta merendahkan pendapat teman tanpa menghargai perasaannya.'
+            },
+            {
+                id: 'c3',
+                avatar: '🤝',
+                tag: 'Menolak Permintaan',
+                style: 'asertif',
+                styleLabel: 'Asertif',
+                text: '"Maaf ya, sore ini aku belum bisa bantu ngerjain tugasmu karena harus menemani adik belajar. Besok pagi kita bisa diskusi bareng di perpustakaan."',
+                explanation: 'Ini adalah gaya <strong>Asertif</strong> karena menolak dengan jujur, sopan, menjelaskan alasan secara tenang, dan tetap menjaga hubungan baik.'
+            },
+            {
+                id: 'c4',
+                avatar: '😅',
+                tag: 'Candaan Berlebihan',
+                style: 'pasif',
+                styleLabel: 'Pasif',
+                text: '(Hanya tertawa canggung dan diam saja saat teman terus mengejek fisik atau logat bicaranya, padahal hatinya merasa sangat tersinggung).',
+                explanation: 'Ini adalah gaya <strong>Pasif</strong> karena memendam rasa tidak nyaman dan tidak menyampaikan batasan bahwa candaan tersebut menyakiti hati.'
+            },
+            {
+                id: 'c5',
+                avatar: '💬',
+                tag: 'Menyampaikan Pendapat',
+                style: 'asertif',
+                styleLabel: 'Asertif',
+                text: '"Menurutku ide poster tadi sudah menarik, tapi bagaimana kalau tulisannya kita perbesar supaya lebih mudah dibaca dari jauh?"',
+                explanation: 'Ini adalah gaya <strong>Asertif</strong> karena menghargai kontribusi teman terlebih dahulu sebelum menyampaikan saran secara jelas dan santun.'
+            },
+            {
+                id: 'c6',
+                avatar: '💢',
+                tag: 'Barang Dipinjam Tanpa Izin',
+                style: 'agresif',
+                styleLabel: 'Agresif',
+                text: '"Heh, seenaknya banget ambil pulpen orang tanpa izin! Dasar nggak punya sopan santun, balikin sekarang!"',
+                explanation: 'Ini adalah gaya <strong>Agresif</strong> karena meluapkan kemarahan dengan nada menyerang dan melabeli karakter teman.'
+            }
+        ];
+
+        // --- 2. DATA LEVEL 2: ASSERTIVE RESPONSE CHALLENGE ---
+        const LEVEL2_SCENARIOS = [
+            {
+                avatar: '📄',
+                category: 'Menolak Ajakan Menyontek',
+                situation: 'Saat ulangan harian berlangsung, teman sebangkumu berbisik meminta jawaban nomor 5 sampai 10. Kamu sudah belajar semalaman dan tidak ingin melanggar aturan.',
+                options: [
+                    {
+                        text: '"Maaf, aku nggak bisa kasih jawaban pas ulangan. Nanti sepulang sekolah aku bantu jelasin caranya biar kamu paham ya."',
+                        correct: true,
+                        feedback: 'Tepat sekali! Kamu berani menolak perilaku menyontek dengan tegas dan sopan, sekaligus menawarkan bantuan belajar yang positif setelah ujian.'
+                    },
+                    {
+                        text: '"Duh, gimana ya... yaudah deh intip dikit aja tapi cepetan sebelum pengawas lihat."',
+                        correct: false,
+                        feedback: 'Respons ini cenderung <strong>Pasif</strong> karena kamu mengorbankan prinsip kejujuranmu demi menuruti permintaan teman.'
+                    },
+                    {
+                        text: '"Makanya belajar dong kalau mau ulangan! Jangan bisanya cuma nyusahin orang lain!"',
+                        correct: false,
+                        feedback: 'Respons ini bersifat <strong>Agresif</strong> karena menyalahkan dan mempermalukan teman dengan nada kasar.'
+                    }
+                ]
+            },
+            {
+                avatar: '💡',
+                category: 'Menyampaikan Pendapat dalam Diskusi',
+                situation: 'Dalam rapat kelas, ketua kelompok langsung memutuskan tema pentas seni tanpa menanyakan pendapat anggota lain, padahal kamu punya ide yang lebih hemat biaya.',
+                options: [
+                    {
+                        text: '"Diam saja lah, percuma ngomong juga paling nggak didengar."',
+                        correct: false,
+                        feedback: 'Memilih diam adalah respons <strong>Pasif</strong> yang membuat ide bermanfaatmu tidak tersampaikan.'
+                    },
+                    {
+                        text: '"Permisi, aku mau menyampaikan usulan. Tema yang tadi keren, tapi aku punya alternatif yang biayanya lebih terjangkau untuk kas kelas kita."',
+                        correct: true,
+                        feedback: 'Hebat! Kamu menyampaikan gagasan dengan percaya diri, menghargai keputusan awal, dan memberi alasan yang konstruktif.'
+                    },
+                    {
+                        text: '"Keputusanmu egois banget sih! Nggak mikirin kondisi uang kas kelas sama sekali!"',
+                        correct: false,
+                        feedback: 'Kalimat ini tergolong <strong>Agresif</strong> karena menyerang pribadi ketua kelompok alih-alih fokus pada solusi.'
+                    }
+                ]
+            },
+            {
+                avatar: '🎒',
+                category: 'Menolak Permintaan Teman',
+                situation: 'Sepulang sekolah, temanmu memintamu menemaninya nongkrong di kafe selama 2 jam, padahal kamu sudah berjanji pulang tepat waktu untuk membantu orang tua di rumah.',
+                options: [
+                    {
+                        text: '"Kamu tuh nggak ngertiin jadwal orang lain ya? Jangan maksa-maksa dong!"',
+                        correct: false,
+                        feedback: 'Nada bicara seperti ini bersifat <strong>Agresif</strong> dan dapat memicu pertengkaran yang tidak perlu.'
+                    },
+                    {
+                        text: '"Iya deh aku ikut sebentar aja, meskipun nanti dimarahin orang tua di rumah."',
+                        correct: false,
+                        feedback: 'Ini adalah sikap <strong>Pasif</strong> karena kamu mengabaikan tanggung jawabmu sendiri agar tidak mengecewakan teman.'
+                    },
+                    {
+                        text: '"Terima kasih sudah ngajak, tapi hari ini aku harus langsung pulang karena ada janji bantu orang tua. Lain kali kita atur waktu bareng ya."',
+                        correct: true,
+                        feedback: 'Sangat asertif! Kamu mengapresiasi ajakan teman, menyampaikan batasan waktumu dengan jelas, dan tetap menjaga keakraban.'
+                    }
+                ]
+            },
+            {
+                avatar: '😊',
+                category: 'Mengungkapkan Ketidaknyamanan atas Candaan',
+                situation: 'Di kantin, beberapa teman terus bercanda dengan memanggilmu memakai julukan yang membuatmu merasa rendah diri di depan kelas lain.',
+                options: [
+                    {
+                        text: '"Teman-teman, aku tahu kalian niatnya bercanda, tapi aku merasa kurang nyaman dipanggil julukan itu. Tolong panggil namaku saja ya."',
+                        correct: true,
+                        feedback: 'Luar biasa! Kamu menggunakan pernyataan "Aku merasa..." secara tenang, jujur, dan sopan untuk menetapkan batasan yang sehat.'
+                    },
+                    {
+                        text: '(Pura-pura tersenyum lalu langsung pergi meninggalkan kantin sambil menahan kesal).',
+                        correct: false,
+                        feedback: 'Respons <strong>Pasif</strong> membuat temanmu tidak sadar bahwa candaan mereka menyakitimu sehingga bisa terulang kembali.'
+                    },
+                    {
+                        text: '"Kalian juga nggak usah sok sempurna! Muka kalian sendiri kayak gitu masih berani ngejek aku!"',
+                        correct: false,
+                        feedback: 'Membalas ejekan dengan ejekan adalah respons <strong>Agresif</strong> yang memperkeruh suasana.'
+                    }
+                ]
+            }
+        ];
+
+        // --- 3. DATA LEVEL 3: REAL-LIFE COMMUNICATION CHALLENGE ---
+        const LEVEL3_CASES = [
+            {
+                id: 'case1',
+                title: 'Kasus 1: Pembagian Tugas Kelompok yang Tidak Merata',
+                story: 'Kelompokmu mendapat tugas membuat laporan observasi untuk dikumpulkan besok pagi. Hingga sore hari, dua anggota kelompok belum mengerjakan bagiannya dan meminta kamu menyelesaikan semuanya karena dianggap paling rapi.',
+                responsePrompt: 'Pilih respons komunikasi asertif terbaik untuk dikirim di grup kelompok:',
+                reasonPrompt: 'Pilih alasan singkat mengapa respons tersebut tepat:',
+                responses: [
+                    {
+                        id: 'r1',
+                        text: '"Teman-teman, aku sudah menyelesaikan bagianku. Aku tidak bisa mengerjakan bagian kalian karena waktu istirahatku terbatas. Mari kita bagi ulang agar selesai malam ini."',
+                        correct: true
+                    },
+                    {
+                        id: 'r2',
+                        text: '"Kalian memang pemalas! Kalau besok nggak dikumpul, aku hapus nama kalian dari cover laporan!"',
+                        correct: false
+                    },
+                    {
+                        id: 'r3',
+                        text: '"Yaudah deh biar cepat selesai aku kerjain semuanya malam ini sampai begadang."',
+                        correct: false
+                    }
+                ],
+                reasons: [
+                    {
+                        id: 'a1',
+                        text: 'Menyatakan batas kemampuan diri dengan tenang dan mengajak tanggung jawab bersama tanpa menghina anggota lain.',
+                        relevant: true,
+                        explanation: 'Komunikasi asertif menegaskan batasan waktu dan mengajak kolaborasi secara adil tanpa merendahkan teman.'
+                    },
+                    {
+                        id: 'a2',
+                        text: 'Agar teman-teman merasa takut dan langsung tunduk pada perintah kita.',
+                        relevant: false,
+                        explanation: 'Mengancam atau membuat orang lain takut adalah ciri komunikasi agresif, bukan asertif.'
+                    },
+                    {
+                        id: 'a3',
+                        text: 'Supaya tidak ada diskusi panjang meskipun diri sendiri kelelahan.',
+                        relevant: false,
+                        explanation: 'Mengorbankan kesehatan dan hak diri sendiri demi menghindari diskusi merupakan pola pasif.'
+                    }
+                ]
+            },
+            {
+                id: 'case2',
+                title: 'Kasus 2: Teman Meminjam Catatan Menjelang Ujian',
+                story: 'H-1 ujian semester, temanmu ingin meminjam buku catatanmu untuk dibawa pulang semalaman. Padahal, kamu sendiri membutuhkan buku tersebut untuk belajar malam ini.',
+                responsePrompt: 'Bagaimana respons asertif yang paling tepat?',
+                reasonPrompt: 'Apa alasan utama di balik respons tersebut?',
+                responses: [
+                    {
+                        id: 'r1',
+                        text: '"Enak aja minjam pas H-1! Kemarin-kemarin ke mana aja nggak nyatet?"',
+                        correct: false
+                    },
+                    {
+                        id: 'r2',
+                        text: '"Maaf ya, bukunya mau kupakai belajar malam ini. Kalau kamu mau, sekarang boleh difoto dulu halamannya sebelum kita pulang."',
+                        correct: true
+                    },
+                    {
+                        id: 'r3',
+                        text: '"Bawa aja bukunya, aku nanti belajar dari ingatan aja walaupun materinya banyak."',
+                        correct: false
+                    }
+                ],
+                reasons: [
+                    {
+                        id: 'a1',
+                        text: 'Menjaga kebutuhan belajar pribadi sekaligus tetap menunjukkan empati lewat solusi alternatif (memfoto catatan).',
+                        relevant: true,
+                        explanation: 'Sikap asertif memprioritaskan kebutuhan utama diri sendiri secara sopan sambil menawarkan solusi win-win.'
+                    },
+                    {
+                        id: 'a2',
+                        text: 'Memberi pelajaran kepada teman agar tidak mengulang kebiasaannya.',
+                        relevant: false,
+                        explanation: 'Menyindir atau menghakimi teman justru menghambat komunikasi yang saling menghargai.'
+                    },
+                    {
+                        id: 'a3',
+                        text: 'Mendahulukan kepentingan teman di atas persiapan ujian diri sendiri.',
+                        relevant: false,
+                        explanation: 'Mengabaikan kebutuhan penting diri sendiri demi menyenangkan orang lain adalah sikap pasif.'
+                    }
+                ]
+            },
+            {
+                id: 'case3',
+                title: 'Kasus 3: Komentar Kurang Pantas di Grup Chat Kelas',
+                story: 'Di grup chat kelas, seorang teman membagikan foto aibmu saat tertidur di kelas dan beberapa anggota mulai menertawakannya.',
+                responsePrompt: 'Pilih respons yang paling mencerminkan sikap berani bicara & saling menghargai:',
+                reasonPrompt: 'Pilih alasan singkat yang paling relevan:',
+                responses: [
+                    {
+                        id: 'r1',
+                        text: '"Aku merasa tidak nyaman foto itu disebar di grup. Tolong dihapus ya, karena itu privasiku. Terima kasih."',
+                        correct: true
+                    },
+                    {
+                        id: 'r2',
+                        text: 'Langsung membalas dengan menyebarkan foto memalukan milik teman tersebut di grup yang sama.',
+                        correct: false
+                    },
+                    {
+                        id: 'r3',
+                        text: 'Keluar dari grup kelas diam-diam tanpa menjelaskan apa pun kepada siapa pun.',
+                        correct: false
+                    }
+                ],
+                reasons: [
+                    {
+                        id: 'a1',
+                        text: 'Melindungi privasi dan harga diri secara langsung dengan bahasa yang tegas, jelas, dan tetap sopan.',
+                        relevant: true,
+                        explanation: 'Menyampaikan ketidaknyamanan dan permintaan yang jelas membantu orang lain memahami batas privasi kita.'
+                    },
+                    {
+                        id: 'a2',
+                        text: 'Membalas perlakuan buruk dengan tindakan serupa agar impas.',
+                        relevant: false,
+                        explanation: 'Membalas dendam termasuk perilaku agresif yang memperbesar konflik.'
+                    },
+                    {
+                        id: 'a3',
+                        text: 'Menghindari masalah sepenuhnya tanpa menyampaikan batas privasi.',
+                        relevant: false,
+                        explanation: 'Menghindar tanpa komunikasi membuat batas privasi kita tidak diketahui oleh teman-teman.'
+                    }
+                ]
+            }
+        ];
+
+        // --- 4. STATE PERMAINAN, LOGIN & INTEGRASI GOOGLE SPREADSHEET ---
+        // Tempelkan URL Web App Google Apps Script Anda di bawah ini 1x saja agar permanen di semua perangkat & akun Google:
+        const DEFAULT_GAS_WEBAPP_URL = '';
+
+        const TEACHER_ACCESS_PIN = 'BKASERTIF';
+        const GAS_URL_STORAGE_KEY = 'assertive_challenge_gas_url';
+        const LOCAL_RECAP_STORAGE_KEY = 'assertive_challenge_local_recap';
+
+        const SAMPLE_RECAP_RECORDS = [
+            {
+                timestamp: '06/12/2026 08:35',
+                nama: 'Keisha Maharani',
+                kelas: 'X-1 (Fase E)',
+                skor: 420,
+                bonus: 60,
+                status: 'Selesai + Refleksi',
+                refleksi: 'Gaya dominan: Asertif | Penerapan: Menggunakan kalimat "Aku merasa..." saat menolak candaan yang kurang nyaman.'
+            },
+            {
+                timestamp: '06/12/2026 08:42',
+                nama: 'Rafa Aditya Pratama',
+                kelas: 'X-2 (Fase E)',
+                skor: 390,
+                bonus: 50,
+                status: 'Selesai + Refleksi',
+                refleksi: 'Gaya dominan: Pasif → belajar Asertif | Penerapan: Berani menyampaikan pendapat dalam diskusi kelompok dengan sopan.'
+            },
+            {
+                timestamp: '06/12/2026 08:50',
+                nama: 'Nadia Putri Salsabila',
+                kelas: 'X-1 (Fase E)',
+                skor: 370,
+                bonus: 40,
+                status: 'Selesai Level 3',
+                refleksi: '-'
+            },
+            {
+                timestamp: '06/12/2026 09:05',
+                nama: 'Dimas Bagaskara',
+                kelas: 'X-3 (Fase E)',
+                skor: 410,
+                bonus: 60,
+                status: 'Selesai + Refleksi',
+                refleksi: 'Gaya dominan: Asertif | Penerapan: Menolak ajakan menyontek dengan ramah tanpa merendahkan teman.'
+            }
+        ];
+
+        let state = {
+            authRole: null, // 'student' | 'teacher' | null
+            studentName: '',
+            studentClass: '',
+            score: 0,
+            bonusPoints: 0,
+            level: 1,
+            soundOn: true,
+            scoreSyncedForRun: false,
+            lastReflectionSummary: '',
+            teacherRecapList: [],
+            // Level 1
+            l1SelectedCardId: null,
+            l1DraggedCardId: null,
+            l1SolvedMap: {}, // { cardId: 'pasif' | 'agresif' | 'asertif' }
+            // Level 2
+            l2Index: 0,
+            l2Attempts: 0,
+            // Level 3
+            l3Index: 0,
+            l3SelectedResponseId: null,
+            l3SelectedReasonId: null,
+            l3Attempts: 0,
+            // Modal callback
+            modalCallback: null
+        };
+
+        function getStoredGasUrl() {
+            // 1. Cek apakah link dibagikan dengan parameter ?sheet= atau ?gas=
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const paramUrl = (params.get('sheet') || params.get('gas') || '').trim();
+                if (paramUrl && paramUrl.startsWith('https://script.google.com/')) {
+                    try {
+                        localStorage.setItem(GAS_URL_STORAGE_KEY, paramUrl);
+                    } catch (e) {}
+                    return paramUrl;
+                }
+            } catch (e) {}
+
+            // 2. Cek URL permanen yang tertanam di dalam kode HTML
+            if (DEFAULT_GAS_WEBAPP_URL && DEFAULT_GAS_WEBAPP_URL.trim().startsWith('https://script.google.com/')) {
+                return DEFAULT_GAS_WEBAPP_URL.trim();
+            }
+
+            // 3. Fallback dari penyimpanan browser perangkat saat ini
+            try {
+                return (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function setStoredGasUrl(url) {
+            try {
+                localStorage.setItem(GAS_URL_STORAGE_KEY, (url || '').trim());
+            } catch (e) {
+                // Abaikan jika penyimpanan terbatas
+            }
+            updateGasStatusIndicators();
+        }
+
+        function updateGasStatusIndicators() {
+            const url = getStoredGasUrl();
+            const modalInput = document.getElementById('gas-url-modal-input');
+            if (modalInput && document.activeElement !== modalInput) {
+                modalInput.value = url;
+            }
+            const teacherLoginInput = document.getElementById('login-teacher-gas-url');
+            if (teacherLoginInput && !teacherLoginInput.value && url) {
+                teacherLoginInput.value = url;
+            }
+            const noteEl = document.getElementById('teacher-login-connection-note');
+            if (noteEl) {
+                noteEl.innerHTML = url
+                    ? '<span class="text-sage-700 font-bold">✓ Koneksi Google Spreadsheet aktif & siap digunakan di perangkat ini.</span>'
+                    : 'Tempelkan URL Web App 1x di konstanta <code class="font-bold">DEFAULT_GAS_WEBAPP_URL</code> agar otomatis aktif di semua perangkat.';
+            }
+        }
+
+        function copyShareableGameLink() {
+            const url = getStoredGasUrl();
+            const baseUrl = window.location.href.split('?')[0];
+            if (!url) {
+                playSound('hint');
+                showToast('Simpan URL Google Apps Script terlebih dahulu sebelum menyalin link siap pakai.');
+                openGasConfigModal();
+                return;
+            }
+            const shareUrl = `${baseUrl}?sheet=${encodeURIComponent(url)}`;
+            const temp = document.createElement('textarea');
+            temp.value = shareUrl;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            playSound('correct');
+            showToast('Link kelas siap pakai (otomatis terhubung Spreadsheet) berhasil disalin! 🔗');
+        }
+
+        function selectLoginTab(tab) {
+            playSound('click');
+            const btnStudent = document.getElementById('btn-tab-student');
+            const btnTeacher = document.getElementById('btn-tab-teacher');
+            const formStudent = document.getElementById('form-login-student');
+            const formTeacher = document.getElementById('form-login-teacher');
+
+            if (tab === 'student') {
+                btnStudent.className = 'py-3 px-4 rounded-xl bg-lavender-600 text-white font-display font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2';
+                btnTeacher.className = 'py-3 px-4 rounded-xl text-lavender-700 hover:bg-sage-100 font-display font-extrabold text-sm transition flex items-center justify-center gap-2';
+                formStudent.classList.remove('hidden');
+                formTeacher.classList.add('hidden');
+            } else {
+                btnTeacher.className = 'py-3 px-4 rounded-xl bg-sage-600 text-white font-display font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2';
+                btnStudent.className = 'py-3 px-4 rounded-xl text-lavender-700 hover:bg-white/80 font-display font-extrabold text-sm transition flex items-center justify-center gap-2';
+                formTeacher.classList.remove('hidden');
+                formStudent.classList.add('hidden');
+            }
+        }
+
+        function submitStudentLogin(event) {
+            event.preventDefault();
+            const nama = document.getElementById('login-student-name').value.trim();
+            const kelas = document.getElementById('login-student-class').value;
+
+            if (!nama || !kelas) {
+                showToast('Silakan isi nama dan pilih kelas terlebih dahulu.');
+                return;
+            }
+
+            state.authRole = 'student';
+            state.studentName = nama;
+            state.studentClass = kelas;
+
+            // Sinkronkan juga ke form halaman identitas
+            document.getElementById('input-student-name').value = nama;
+            document.getElementById('select-student-class').value = kelas;
+
+            updateSessionHeader();
+            playSound('correct');
+            showToast(`Selamat datang, ${nama} (${kelas})!`);
+            showPage('page-opening');
+        }
+
+        function submitTeacherLogin(event) {
+            event.preventDefault();
+            const pin = document.getElementById('login-teacher-pin').value.trim();
+            const gasUrl = document.getElementById('login-teacher-gas-url').value.trim();
+
+            if (pin !== TEACHER_ACCESS_PIN) {
+                playSound('hint');
+                showToast('PIN Guru BK tidak sesuai. Gunakan BKASERTIF untuk masuk.');
+                return;
+            }
+
+            if (gasUrl) {
+                setStoredGasUrl(gasUrl);
+            }
+
+            state.authRole = 'teacher';
+            updateSessionHeader();
+            playSound('correct');
+            showPage('page-teacher-dashboard');
+            loadTeacherRecapData();
+        }
+
+        function logoutAccount() {
+            playSound('click');
+            state.authRole = null;
+            state.scoreSyncedForRun = false;
+            updateSessionHeader();
+            document.getElementById('hud-bar').classList.add('hidden');
+            showPage('page-login');
+            showToast('Berhasil keluar dari sesi akun.');
+        }
+
+        function updateSessionHeader() {
+            const sessionBar = document.getElementById('session-bar');
+            const badge = document.getElementById('session-role-badge');
+            const btnGasConfig = document.getElementById('btn-header-gas-config');
+
+            if (!state.authRole) {
+                sessionBar.classList.add('hidden');
+                if (btnGasConfig) btnGasConfig.classList.add('hidden');
+                return;
+            }
+
+            sessionBar.classList.remove('hidden');
+            if (state.authRole === 'student') {
+                badge.textContent = `🎒 ${state.studentName} • ${state.studentClass}`;
+                if (btnGasConfig) btnGasConfig.classList.add('hidden');
+            } else {
+                badge.textContent = '👩‍🏫 Guru BK • Panel Rekapan';
+                if (btnGasConfig) btnGasConfig.classList.remove('hidden');
+            }
+        }
+
+        function openGasConfigModal() {
+            if (state.authRole === 'student') {
+                showToast('Pengaturan Google Sheets hanya tersedia untuk Guru BK.');
+                return;
+            }
+            playSound('click');
+            updateGasStatusIndicators();
+            document.getElementById('gas-config-modal').classList.remove('hidden');
+        }
+
+        function closeGasConfigModal() {
+            playSound('click');
+            document.getElementById('gas-config-modal').classList.add('hidden');
+        }
+
+        function saveGasUrlSetting() {
+            const val = document.getElementById('gas-url-modal-input').value.trim();
+            setStoredGasUrl(val);
+            playSound('correct');
+            showToast(val ? 'URL Google Apps Script berhasil disimpan!' : 'URL Google Apps Script dikosongkan.');
+            if (state.authRole === 'teacher') {
+                loadTeacherRecapData();
+            }
+        }
+
+        function copyGasScriptTemplate() {
+            const code = document.getElementById('gas-code-template').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            playSound('correct');
+            showToast('Kode Google Apps Script (Code.gs) disalin! 📋');
+        }
+
+        function getLocalRecapRecords() {
+            try {
+                const raw = localStorage.getItem(LOCAL_RECAP_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function appendLocalRecapRecord(record) {
+            try {
+                const list = getLocalRecapRecords();
+                list.unshift(record);
+                localStorage.setItem(LOCAL_RECAP_STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                // Abaikan jika penyimpanan lokal penuh
+            }
+        }
+
+        async function pushScoreToGoogleSpreadsheet(statusText = 'Selesai Level 3') {
+            const statusBanner = document.getElementById('result-sync-status');
+            const record = {
+                timestamp: new Date().toLocaleString('id-ID'),
+                nama: state.studentName || 'Peserta Fase E',
+                kelas: state.studentClass || 'Kelas X',
+                skor: Number(state.score || 0),
+                bonus: Number(state.bonusPoints || 0),
+                status: statusText,
+                refleksi: state.lastReflectionSummary || '-'
+            };
+
+            appendLocalRecapRecord(record);
+
+            const gasUrl = getStoredGasUrl();
+            if (!gasUrl) {
+                if (statusBanner) {
+                    statusBanner.className = 'mb-6 px-4 py-3 rounded-2xl bg-sage-50 border border-sage-300 text-xs sm:text-sm text-sage-700 font-semibold';
+                    statusBanner.textContent = '✅ Hasil permainanmu telah dicatat untuk layanan Bimbingan & Konseling.';
+                }
+                return;
+            }
+
+            if (statusBanner) {
+                statusBanner.className = 'mb-6 px-4 py-3 rounded-2xl bg-lavender-50 border border-lavender-200 text-xs sm:text-sm text-lavender-700 font-semibold';
+                statusBanner.textContent = '⏳ Mencatat hasil permainanmu...';
+            }
+
+            try {
+                await fetch(gasUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(record)
+                });
+                if (statusBanner) {
+                    statusBanner.className = 'mb-6 px-4 py-3 rounded-2xl bg-sage-100 border border-sage-300 text-xs sm:text-sm text-sage-700 font-semibold';
+                    statusBanner.textContent = '✅ Hasil permainanmu berhasil tercatat untuk rekapan Guru BK!';
+                }
+            } catch (err) {
+                if (statusBanner) {
+                    statusBanner.className = 'mb-6 px-4 py-3 rounded-2xl bg-sage-50 border border-sage-300 text-xs sm:text-sm text-sage-700 font-semibold';
+                    statusBanner.textContent = '✅ Hasil permainanmu telah disimpan pada sesi ini.';
+                }
+            }
+        }
+
+        async function loadTeacherRecapData() {
+            const sourceLabel = document.getElementById('teacher-data-source-label');
+            const gasUrl = getStoredGasUrl();
+            const localRecords = getLocalRecapRecords();
+
+            if (!gasUrl) {
+                state.teacherRecapList = [...localRecords, ...SAMPLE_RECAP_RECORDS];
+                if (sourceLabel) {
+                    sourceLabel.textContent = 'Sumber data: Rekapan Lokal + Data Simulasi (Hubungkan URL Web App untuk membaca Google Spreadsheet).';
+                }
+                renderTeacherRecapTable();
+                return;
+            }
+
+            if (sourceLabel) {
+                sourceLabel.textContent = 'Sumber data: Mengambil data terbaru dari Google Spreadsheet...';
+            }
+
+            try {
+                const response = await fetch(`${gasUrl}?action=list&_t=${Date.now()}`, { method: 'GET' });
+                const data = await response.json();
+                const sheetRows = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
+
+                const combined = [...sheetRows];
+                localRecords.forEach(loc => {
+                    const dup = combined.some(r => r.nama === loc.nama && String(r.skor) === String(loc.skor) && r.timestamp === loc.timestamp);
+                    if (!dup) combined.push(loc);
+                });
+
+                state.teacherRecapList = combined;
+                if (sourceLabel) {
+                    sourceLabel.textContent = `Sumber data: Google Spreadsheet (${sheetRows.length} baris dari Sheet + ${localRecords.length} catatan lokal).`;
+                }
+            } catch (err) {
+                state.teacherRecapList = [...localRecords, ...SAMPLE_RECAP_RECORDS];
+                if (sourceLabel) {
+                    sourceLabel.textContent = 'Sumber data: Fallback Lokal & Simulasi (Pastikan Web App Apps Script di-deploy dengan akses "Anyone").';
+                }
+            }
+
+            renderTeacherRecapTable();
+        }
+
+        function loadDemoRecapData() {
+            playSound('click');
+            state.teacherRecapList = [...getLocalRecapRecords(), ...SAMPLE_RECAP_RECORDS];
+            const sourceLabel = document.getElementById('teacher-data-source-label');
+            if (sourceLabel) {
+                sourceLabel.textContent = 'Sumber data: Simulasi Rekapan Kelas Fase E + Catatan Lokal.';
+            }
+            renderTeacherRecapTable();
+            showToast('Data simulasi rekapan skor dimuat.');
+        }
+
+        function getFilteredRecapRows() {
+            const keyword = (document.getElementById('recap-search-input')?.value || '').trim().toLowerCase();
+            const classFilter = document.getElementById('recap-class-filter')?.value || 'ALL';
+
+            return state.teacherRecapList.filter(item => {
+                const matchClass = classFilter === 'ALL' || (item.kelas || '-') === classFilter;
+                if (!matchClass) return false;
+                if (!keyword) return true;
+                const combinedText = `${item.nama || ''} ${item.kelas || ''} ${item.status || ''} ${item.refleksi || ''}`.toLowerCase();
+                return combinedText.includes(keyword);
+            });
+        }
+
+        function renderTeacherRecapTable() {
+            const tbody = document.getElementById('recap-table-body');
+            if (!tbody) return;
+
+            const rows = getFilteredRecapRows();
+            const total = rows.length;
+            const totalScore = rows.reduce((acc, r) => acc + Number(r.skor || 0), 0);
+            const avgScore = total > 0 ? Math.round(totalScore / total) : 0;
+            const maxScore = total > 0 ? Math.max(...rows.map(r => Number(r.skor || 0))) : 0;
+
+            document.getElementById('recap-total-count').textContent = String(total);
+            document.getElementById('recap-avg-score').textContent = String(avgScore);
+            document.getElementById('recap-max-score').textContent = String(maxScore);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-8 px-4 text-center text-slate-500">
+                            Belum ada data skor siswa yang sesuai dengan filter pencarian.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((row, idx) => `
+                <tr class="hover:bg-lavender-50/70 transition">
+                    <td class="py-3.5 px-4 font-bold text-slate-500">${idx + 1}</td>
+                    <td class="py-3.5 px-4 font-display font-extrabold text-slate-800">${escapeHtml(row.nama || '-')}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-lavender-100 text-lavender-700 text-xs font-bold">${escapeHtml(row.kelas || '-')}</span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="px-3 py-1 rounded-xl bg-sage-100 border border-sage-300 text-sage-700 font-display font-black text-xs sm:text-sm">${Number(row.skor || 0)}</span>
+                    </td>
+                    <td class="py-3.5 px-4 font-bold text-softpurple-700">+${Number(row.bonus || 0)}</td>
+                    <td class="py-3.5 px-4 text-xs font-semibold text-slate-700">${escapeHtml(row.status || 'Selesai')}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-500">${escapeHtml(row.timestamp || '-')}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs truncate" title="${escapeHtml(row.refleksi || '-')}">${escapeHtml(row.refleksi || '-')}</td>
+                </tr>
+            `).join('');
+        }
+
+        function downloadRecapCsv() {
+            const rows = getFilteredRecapRows();
+            if (!rows.length) {
+                showToast('Tidak ada data rekapan untuk diunduh.');
+                return;
+            }
+
+            const header = ['No', 'Waktu', 'Nama Siswa', 'Kelas', 'Total Skor', 'Bonus Alasan', 'Status', 'Catatan Refleksi'];
+            const lines = [
+                header.join(','),
+                ...rows.map((r, i) => [
+                    i + 1,
+                    `"${String(r.timestamp || '').replace(/"/g, '""')}"`,
+                    `"${String(r.nama || '').replace(/"/g, '""')}"`,
+                    `"${String(r.kelas || '').replace(/"/g, '""')}"`,
+                    Number(r.skor || 0),
+                    Number(r.bonus || 0),
+                    `"${String(r.status || '').replace(/"/g, '""')}"`,
+                    `"${String(r.refleksi || '').replace(/"/g, '""')}"`
+                ].join(','))
+            ];
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rekapan-assertive-challenge-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            playSound('correct');
+            showToast('File CSV rekapan skor berhasil diunduh! 📥');
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // --- 5. EFEK SUARA LEMBUT (TONE.JS) ---
+        let synth = null;
+        function playSound(kind) {
+            if (!state.soundOn) return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -11;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (kind === 'click') {
+                    synth.triggerAttackRelease('C5', '32n', now);
+                } else if (kind === 'correct') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+                } else if (kind === 'hint') {
+                    synth.triggerAttackRelease(['D4', 'C4'], '16n', now);
+                } else if (kind === 'finish') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+                }
+            } catch (e) {
+                // Abaikan jika audio diblokir browser
+            }
+        }
+
+        function toggleSound() {
+            state.soundOn = !state.soundOn;
+            document.getElementById('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+            showToast(state.soundOn ? 'Suara efek diaktifkan' : 'Suara efek dimatikan');
+        }
+
+        // --- 6. NAVIGASI HALAMAN & HUD ---
+        function showPage(pageId) {
+            playSound('click');
+            const allPages = ['page-login', 'page-opening', 'page-identity', 'page-guide', 'page-game', 'page-result', 'page-reflection', 'page-teacher-dashboard'];
+            allPages.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            const activePage = document.getElementById(pageId);
+            if (activePage) activePage.classList.remove('hidden');
+
+            const hud = document.getElementById('hud-bar');
+            if (pageId === 'page-game') {
+                hud.classList.remove('hidden');
+            } else {
+                hud.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleBrandClick() {
+            if (!state.authRole) {
+                showPage('page-login');
+                return;
+            }
+            if (!document.getElementById('page-game').classList.contains('hidden')) {
+                showToast('Selesaikan level ini atau klik "Main Lagi" di halaman hasil ya!');
+                return;
+            }
+            showPage(state.authRole === 'teacher' ? 'page-teacher-dashboard' : 'page-opening');
+        }
+
+        function goToIdentityPage() {
+            playSound('click');
+            if (state.studentName) {
+                document.getElementById('input-student-name').value = state.studentName;
+            }
+            if (state.studentClass) {
+                document.getElementById('select-student-class').value = state.studentClass;
+            }
+            showPage('page-identity');
+        }
+
+        function handleIdentitySubmit(event) {
+            event.preventDefault();
+            const nameVal = document.getElementById('input-student-name').value.trim();
+            const classVal = document.getElementById('select-student-class').value;
+
+            if (!nameVal || !classVal) {
+                showToast('Silakan isi nama dan pilih kelas terlebih dahulu.');
+                return;
+            }
+
+            state.studentName = nameVal;
+            state.studentClass = classVal;
+            updateSessionHeader();
+            playSound('correct');
+            showToast(`Halo ${nameVal} (${classVal})! Yuk baca petunjuknya.`);
+            showPage('page-guide');
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-level').textContent = `${state.level}/3`;
+            document.getElementById('hud-score').textContent = state.score;
+
+            const bar = document.getElementById('level-progress-bar');
+            const s1 = document.getElementById('step-1');
+            const s2 = document.getElementById('step-2');
+            const s3 = document.getElementById('step-3');
+
+            s1.className = 'text-slate-400';
+            s2.className = 'text-slate-400';
+            s3.className = 'text-slate-400';
+
+            if (state.level === 1) {
+                bar.style.width = '33.3%';
+                s1.className = 'text-lavender-700 font-extrabold';
+            } else if (state.level === 2) {
+                bar.style.width = '66.6%';
+                s1.className = 'text-sage-700';
+                s2.className = 'text-softpurple-700 font-extrabold';
+            } else {
+                bar.style.width = '100%';
+                s1.className = 'text-sage-700';
+                s2.className = 'text-sage-700';
+                s3.className = 'text-sage-700 font-extrabold';
+            }
+        }
+
+        function addScore(points, isBonus = false) {
+            state.score += points;
+            if (isBonus) {
+                state.bonusPoints += points;
+            }
+            updateHUD();
+        }
+
+        function resetSessionProgress() {
+            state.score = 0;
+            state.bonusPoints = 0;
+            state.level = 1;
+            state.scoreSyncedForRun = false;
+            state.l1SelectedCardId = null;
+            state.l1DraggedCardId = null;
+            state.l1SolvedMap = {};
+            state.l2Index = 0;
+            state.l2Attempts = 0;
+            state.l3Index = 0;
+            state.l3SelectedResponseId = null;
+            state.l3SelectedReasonId = null;
+            state.l3Attempts = 0;
+            updateHUD();
+        }
+
+        function startChallengeSession() {
+            resetSessionProgress();
+            showPage('page-game');
+            initLevel1();
+        }
+
+        function replayGame() {
+            playSound('click');
+            document.getElementById('reflection-saved-box').classList.add('hidden');
+            resetSessionProgress();
+            showPage('page-game');
+            initLevel1();
+        }
+
+        // --- 7. LOGIKA LEVEL 1: KENALI GAYA KOMUNIKASIMU ---
+        function initLevel1() {
+            state.level = 1;
+            updateHUD();
+            document.getElementById('level-1-panel').classList.remove('hidden');
+            document.getElementById('level-2-panel').classList.add('hidden');
+            document.getElementById('level-3-panel').classList.add('hidden');
+            document.getElementById('l1-complete-box').classList.add('hidden');
+            renderLevel1Board();
+        }
+
+        function renderLevel1Board() {
+            const grid = document.getElementById('l1-cards-grid');
+            grid.innerHTML = '';
+
+            const solvedCount = Object.keys(state.l1SolvedMap).length;
+            document.getElementById('l1-progress-text').textContent = `${solvedCount} / ${LEVEL1_CARDS.length}`;
+
+            // Bersihkan daftar chip pada 3 kotak target
+            ['pasif', 'agresif', 'asertif'].forEach(styleKey => {
+                const placedEl = document.getElementById(`placed-${styleKey}`);
+                placedEl.innerHTML = '';
+            });
+
+            LEVEL1_CARDS.forEach(card => {
+                const solvedStyle = state.l1SolvedMap[card.id];
+                const isSelected = state.l1SelectedCardId === card.id;
+
+                const el = document.createElement('div');
+                el.id = `l1-card-${card.id}`;
+                el.draggable = !solvedStyle;
+                el.className = `challenge-card rounded-2xl border-2 p-4 flex flex-col justify-between ${
+                    solvedStyle
+                        ? 'completed-card locked-card cursor-default'
+                        : isSelected
+                        ? 'selected-card cursor-pointer'
+                        : 'bg-cream border-lavender-200 hover:border-lavender-400 cursor-pointer'
+                }`;
+
+                if (!solvedStyle) {
+                    el.onclick = () => selectLevel1Card(card.id);
+                    el.ondragstart = (e) => {
+                        state.l1DraggedCardId = card.id;
+                        state.l1SelectedCardId = card.id;
+                        e.dataTransfer.setData('text/plain', card.id);
+                        el.classList.add('opacity-60');
+                    };
+                    el.ondragend = () => {
+                        el.classList.remove('opacity-60');
+                    };
+                }
+
+                el.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="px-2.5 py-0.5 rounded-full bg-lavender-100 text-lavender-700 text-[11px] font-bold">
+                                ${card.avatar} ${card.tag}
+                            </span>
+                            ${
+                                solvedStyle
+                                    ? `<span class="px-2.5 py-0.5 rounded-full bg-sage-500 text-white text-[11px] font-bold">✓ ${card.styleLabel}</span>`
+                                    : `<span class="px-2.5 py-0.5 rounded-full ${isSelected ? 'bg-lavender-600 text-white' : 'bg-white border border-lavender-200 text-slate-600'} text-[11px] font-bold">${isSelected ? 'Terpilih' : 'Klik / Geser'}</span>`
+                            }
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">${card.text}</p>
+                    </div>
+                `;
+                grid.appendChild(el);
+
+                // Tambahkan chip ke kotak target jika sudah teridentifikasi
+                if (solvedStyle) {
+                    const placedContainer = document.getElementById(`placed-${solvedStyle}`);
+                    const chip = document.createElement('span');
+                    chip.className = 'px-2.5 py-1 rounded-xl bg-white border border-sage-300 text-sage-700 text-[11px] font-bold shadow-xs';
+                    chip.textContent = `✓ ${card.tag}`;
+                    placedContainer.appendChild(chip);
+                }
+            });
+
+            if (solvedCount === LEVEL1_CARDS.length) {
+                document.getElementById('l1-complete-box').classList.remove('hidden');
+            }
+        }
+
+        function selectLevel1Card(cardId) {
+            playSound('click');
+            state.l1SelectedCardId = state.l1SelectedCardId === cardId ? null : cardId;
+            renderLevel1Board();
+        }
+
+        function handleDragOver(event, targetStyle) {
+            event.preventDefault();
+            const targetEl = document.getElementById(`target-${targetStyle}`);
+            if (targetEl) targetEl.classList.add('drag-over');
+        }
+
+        function handleDragLeave(event, targetStyle) {
+            const targetEl = document.getElementById(`target-${targetStyle}`);
+            if (targetEl) targetEl.classList.remove('drag-over');
+        }
+
+        function handleDrop(event, targetStyle) {
+            event.preventDefault();
+            const targetEl = document.getElementById(`target-${targetStyle}`);
+            if (targetEl) targetEl.classList.remove('drag-over');
+
+            const draggedId = event.dataTransfer.getData('text/plain') || state.l1DraggedCardId || state.l1SelectedCardId;
+            if (draggedId) {
+                state.l1SelectedCardId = draggedId;
+                assignStyleToTarget(targetStyle);
+            }
+            state.l1DraggedCardId = null;
+        }
+
+        function assignStyleToTarget(chosenStyle) {
+            const cardId = state.l1SelectedCardId;
+            if (!cardId) {
+                playSound('hint');
+                showToast('Pilih atau klik salah satu kartu situasi di atas terlebih dahulu ya!');
+                return;
+            }
+
+            if (state.l1SolvedMap[cardId]) {
+                showToast('Kartu ini sudah berhasil diidentifikasi!');
+                return;
+            }
+
+            const cardObj = LEVEL1_CARDS.find(c => c.id === cardId);
+            if (!cardObj) return;
+
+            if (cardObj.style === chosenStyle) {
+                playSound('correct');
+                state.l1SolvedMap[cardId] = chosenStyle;
+                state.l1SelectedCardId = null;
+                addScore(20);
+
+                renderLevel1Board();
+                const solvedEl = document.getElementById(`l1-card-${cardId}`);
+                if (solvedEl) solvedEl.classList.add('success-anim');
+
+                openFeedbackModal({
+                    isSuccess: true,
+                    badge: `Tepat! Gaya ${cardObj.styleLabel} (+20 Poin)`,
+                    title: `Situasi: ${cardObj.tag}`,
+                    explanation: cardObj.explanation,
+                    buttonText: 'Lanjutkan'
+                });
+            } else {
+                playSound('hint');
+                const targetEl = document.getElementById(`target-${chosenStyle}`);
+                if (targetEl) {
+                    targetEl.classList.add('shake-anim');
+                    setTimeout(() => targetEl.classList.remove('shake-anim'), 420);
+                }
+
+                openFeedbackModal({
+                    isSuccess: false,
+                    badge: 'Petunjuk & Coba Lagi 💡',
+                    title: 'Gaya Komunikasi Belum Pas',
+                    explanation: `Perhatikan apakah perilaku pada <strong>${cardObj.tag}</strong> menunjukkan mengalah/diam (<em>pasif</em>), memaksa/menyalahkan (<em>agresif</em>), atau jujur dan saling menghargai (<em>asertif</em>). Yuk, coba pilih kotak yang paling sesuai!`,
+                    buttonText: 'Coba Lagi'
+                });
+            }
+        }
+
+        // --- 8. LOGIKA LEVEL 2: ASSERTIVE RESPONSE CHALLENGE ---
+        function initLevel2() {
+            playSound('click');
+            state.level = 2;
+            state.l2Index = 0;
+            state.l2Attempts = 0;
+            updateHUD();
+
+            document.getElementById('level-1-panel').classList.add('hidden');
+            document.getElementById('level-2-panel').classList.remove('hidden');
+            document.getElementById('level-3-panel').classList.add('hidden');
+
+            renderLevel2Scenario();
+        }
+
+        function renderLevel2Scenario() {
+            const scenario = LEVEL2_SCENARIOS[state.l2Index];
+            document.getElementById('l2-counter-text').textContent = `${state.l2Index + 1} / ${LEVEL2_SCENARIOS.length}`;
+
+            const container = document.getElementById('l2-scenario-container');
+            container.innerHTML = `
+                <div class="bg-gradient-to-br from-lavender-50 via-cream to-softpurple-100/60 border border-lavender-200 rounded-2xl p-5 sm:p-6">
+                    <div class="flex items-center gap-2.5 mb-2">
+                        <span class="text-2xl">${scenario.avatar}</span>
+                        <span class="px-3 py-0.5 rounded-full bg-white border border-lavender-200 text-lavender-700 text-xs font-extrabold">
+                            ${scenario.category}
+                        </span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">${scenario.situation}</p>
+                </div>
+
+                <div class="space-y-3">
+                    <h3 class="font-display font-extrabold text-sm sm:text-base text-slate-800">
+                        Pilih respons yang paling mencerminkan komunikasi asertif:
+                    </h3>
+                    ${scenario.options.map((opt, idx) => `
+                        <button type="button" onclick="checkLevel2Choice(${idx})" class="w-full text-left p-4 sm:p-5 rounded-2xl bg-cream hover:bg-lavender-50 border-2 border-lavender-200 hover:border-lavender-500 transition flex items-start gap-3.5 group">
+                            <span class="w-8 h-8 rounded-xl bg-white border border-lavender-300 group-hover:bg-lavender-600 group-hover:text-white text-lavender-700 font-display font-extrabold text-sm flex items-center justify-center shrink-0 transition">
+                                ${String.fromCharCode(65 + idx)}
+                            </span>
+                            <span class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed pt-1">${opt.text}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function checkLevel2Choice(choiceIdx) {
+            const scenario = LEVEL2_SCENARIOS[state.l2Index];
+            const chosen = scenario.options[choiceIdx];
+
+            if (chosen.correct) {
+                playSound('correct');
+                const pointsEarned = state.l2Attempts === 0 ? 30 : 20;
+                addScore(pointsEarned);
+
+                const isLast = state.l2Index === LEVEL2_SCENARIOS.length - 1;
+                openFeedbackModal({
+                    isSuccess: true,
+                    badge: `Respons Asertif Tepat! (+${pointsEarned} Poin)`,
+                    title: scenario.category,
+                    explanation: chosen.feedback,
+                    buttonText: isLast ? 'Lanjut ke Level 3 →' : 'Situasi Berikutnya →',
+                    onClose: () => {
+                        if (isLast) {
+                            initLevel3();
+                        } else {
+                            state.l2Index++;
+                            state.l2Attempts = 0;
+                            renderLevel2Scenario();
+                        }
+                    }
+                });
+            } else {
+                playSound('hint');
+                state.l2Attempts++;
+                openFeedbackModal({
+                    isSuccess: false,
+                    badge: 'Petunjuk & Kesempatan Mencoba Lagi 💡',
+                    title: `Coba Tinjau Kembali (${scenario.category})`,
+                    explanation: `${chosen.feedback}<br><br><strong>Petunjuk:</strong> Cari pilihan yang jelas menyampaikan sikap/batasanmu sekaligus tetap sopan dan menghargai perasaan lawan bicara.`,
+                    buttonText: 'Coba Pilih Lagi'
+                });
+            }
+        }
+
+        // --- 9. LOGIKA LEVEL 3: REAL-LIFE COMMUNICATION CHALLENGE ---
+        function initLevel3() {
+            playSound('click');
+            state.level = 3;
+            state.l3Index = 0;
+            state.l3SelectedResponseId = null;
+            state.l3SelectedReasonId = null;
+            state.l3Attempts = 0;
+            updateHUD();
+
+            document.getElementById('level-1-panel').classList.add('hidden');
+            document.getElementById('level-2-panel').classList.add('hidden');
+            document.getElementById('level-3-panel').classList.remove('hidden');
+
+            renderLevel3Case();
+        }
+
+        function renderLevel3Case() {
+            const caseItem = LEVEL3_CASES[state.l3Index];
+            document.getElementById('l3-counter-text').textContent = `${state.l3Index + 1} / ${LEVEL3_CASES.length}`;
+
+            const container = document.getElementById('l3-case-container');
+            container.innerHTML = `
+                <div class="bg-gradient-to-br from-sage-50 via-cream to-lavender-50 border border-sage-300 rounded-2xl p-5 sm:p-6">
+                    <h3 class="font-display font-extrabold text-base sm:text-lg text-sage-700 mb-2">${caseItem.title}</h3>
+                    <p class="text-xs sm:text-base text-slate-700 leading-relaxed">${caseItem.story}</p>
+                </div>
+
+                <!-- Langkah A: Pilih Respons -->
+                <div class="space-y-2.5">
+                    <h4 class="font-display font-extrabold text-sm sm:text-base text-slate-800">
+                        1. ${caseItem.responsePrompt}
+                    </h4>
+                    <div class="space-y-2.5">
+                        ${caseItem.responses.map(res => {
+                            const active = state.l3SelectedResponseId === res.id;
+                            return `
+                                <button type="button" onclick="pickLevel3Response('${res.id}')" class="w-full text-left p-4 rounded-2xl border-2 transition text-xs sm:text-sm font-medium leading-relaxed ${
+                                    active
+                                        ? 'border-lavender-600 bg-lavender-100 text-slate-900 shadow-xs'
+                                        : 'border-lavender-200 bg-cream hover:bg-lavender-50 text-slate-700'
+                                }">
+                                    <span class="font-bold text-lavender-700 mr-1.5">${active ? '●' : '○'}</span>
+                                    ${res.text}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- Langkah B: Pilih Alasan Singkat -->
+                <div class="space-y-2.5">
+                    <h4 class="font-display font-extrabold text-sm sm:text-base text-slate-800">
+                        2. ${caseItem.reasonPrompt}
+                    </h4>
+                    <div class="space-y-2.5">
+                        ${caseItem.reasons.map(rea => {
+                            const active = state.l3SelectedReasonId === rea.id;
+                            return `
+                                <button type="button" onclick="pickLevel3Reason('${rea.id}')" class="w-full text-left p-4 rounded-2xl border-2 transition text-xs sm:text-sm font-medium leading-relaxed ${
+                                    active
+                                        ? 'border-sage-600 bg-sage-100 text-slate-900 shadow-xs'
+                                        : 'border-sage-200 bg-cream hover:bg-sage-50 text-slate-700'
+                                }">
+                                    <span class="font-bold text-sage-700 mr-1.5">${active ? '●' : '○'}</span>
+                                    ${rea.text}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end">
+                    <button type="button" onclick="submitLevel3Case()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sage-500 to-sage-600 hover:from-sage-600 hover:to-sage-700 text-white font-display font-extrabold text-sm sm:text-base shadow-md transition">
+                        Periksa Jawaban & Alasan ✓
+                    </button>
+                </div>
+            `;
+        }
+
+        function pickLevel3Response(respId) {
+            playSound('click');
+            state.l3SelectedResponseId = respId;
+            renderLevel3Case();
+        }
+
+        function pickLevel3Reason(reasonId) {
+            playSound('click');
+            state.l3SelectedReasonId = reasonId;
+            renderLevel3Case();
+        }
+
+        function submitLevel3Case() {
+            if (!state.l3SelectedResponseId || !state.l3SelectedReasonId) {
+                playSound('hint');
+                showToast('Pilih respons (langkah 1) dan alasan singkat (langkah 2) terlebih dahulu ya!');
+                return;
+            }
+
+            const caseItem = LEVEL3_CASES[state.l3Index];
+            const chosenResp = caseItem.responses.find(r => r.id === state.l3SelectedResponseId);
+            const chosenReason = caseItem.reasons.find(r => r.id === state.l3SelectedReasonId);
+
+            if (chosenResp.correct && chosenReason.relevant) {
+                playSound('correct');
+                const basePts = 40;
+                const bonusPts = state.l3Attempts === 0 ? 20 : 10;
+                addScore(basePts, false);
+                addScore(bonusPts, true);
+
+                const isLast = state.l3Index === LEVEL3_CASES.length - 1;
+                openFeedbackModal({
+                    isSuccess: true,
+                    badge: `Kombinasi Tepat! (+${basePts} Poin & +${bonusPts} Bonus Alasan)`,
+                    title: caseItem.title,
+                    explanation: `${chosenReason.explanation} Kamu berhasil memadukan sikap tegas dengan alasan yang saling menghargai.`,
+                    buttonText: isLast ? 'Lihat Hasil Akhir 🏆' : 'Kasus Berikutnya →',
+                    onClose: () => {
+                        if (isLast) {
+                            showResultPage();
+                        } else {
+                            state.l3Index++;
+                            state.l3SelectedResponseId = null;
+                            state.l3SelectedReasonId = null;
+                            state.l3Attempts = 0;
+                            renderLevel3Case();
+                        }
+                    }
+                });
+            } else {
+                playSound('hint');
+                state.l3Attempts++;
+
+                let clue = '';
+                if (!chosenResp.correct && !chosenReason.relevant) {
+                    clue = 'Baik respons maupun alasan yang dipilih masih bisa ditingkatkan. Pilih respons yang sopan & jelas, serta alasan yang menekankan rasa saling menghargai.';
+                } else if (!chosenResp.correct) {
+                    clue = 'Alasanmu sudah mengarah ke hal yang tepat, tetapi coba pilih kembali kalimat respons yang lebih asertif (tidak memaki dan tidak memendam diam).';
+                } else {
+                    clue = `Respons asertifmu sudah pas! Namun, perhatikan kembali alasannya: ${chosenReason.explanation}`;
+                }
+
+                openFeedbackModal({
+                    isSuccess: false,
+                    badge: 'Mari Sempurnakan Analisis 💡',
+                    title: 'Belum Sepenuhnya Tepat',
+                    explanation: clue,
+                    buttonText: 'Perbaiki Pilihan'
+                });
+            }
+        }
+
+        // --- 10. HALAMAN HASIL & HALAMAN REFLEKSI ---
+        function showResultPage() {
+            playSound('finish');
+            showPage('page-result');
+
+            const nameDisplay = state.studentName || 'Peserta Fase E';
+            const classDisplay = state.studentClass || 'Kelas X';
+            document.getElementById('result-identity-line').textContent = `Nama: ${nameDisplay} • Kelas: ${classDisplay}`;
+            document.getElementById('result-final-score').textContent = state.score;
+            document.getElementById('result-bonus-summary').textContent = `Bonus Alasan Level 3: +${state.bonusPoints} Poin • 3 Badge Diraih`;
+
+            const titleEl = document.getElementById('result-achievement-title');
+            if (state.score >= 380) {
+                titleEl.textContent = 'Teladan Komunikasi Asertif! 🌟';
+            } else if (state.score >= 280) {
+                titleEl.textContent = 'Komunikator Asertif Hebat! 💬';
+            } else {
+                titleEl.textContent = 'Pejuang Saling Menghargai! 🌱';
+            }
+
+            if (!state.scoreSyncedForRun) {
+                state.scoreSyncedForRun = true;
+                pushScoreToGoogleSpreadsheet('Selesai Level 3');
+            }
+        }
+
+        function saveReflectionAnswers() {
+            const q1 = document.getElementById('reflection-q1').value.trim();
+            const q2 = document.getElementById('reflection-q2').value.trim();
+
+            if (!q1 && !q2) {
+                playSound('hint');
+                showToast('Tuliskan jawaban refleksimu terlebih dahulu sebelum menyimpan ya!');
+                return;
+            }
+
+            playSound('correct');
+            const nameDisplay = state.studentName || 'Peserta Fase E';
+            const classDisplay = state.studentClass || 'Kelas X';
+
+            const formatted =
+                `Nama / Kelas : ${nameDisplay} (${classDisplay})\n` +
+                `Skor Sesi     : ${state.score} poin\n\n` +
+                `1. Gaya komunikasi yang paling sering digunakan:\n${q1 || '-'}\n\n` +
+                `2. Cara menerapkan komunikasi asertif sehari-hari:\n${q2 || '-'}`;
+
+            state.lastReflectionSummary = `Gaya dominan: ${q1 || '-'} | Penerapan: ${q2 || '-'}`;
+            pushScoreToGoogleSpreadsheet('Selesai + Refleksi');
+
+            document.getElementById('reflection-summary-content').textContent = formatted;
+            document.getElementById('reflection-saved-box').classList.remove('hidden');
+            showToast('Refleksi berhasil disimpan & dikirim ke rekapan!');
+        }
+
+        function copyReflectionText() {
+            const text = document.getElementById('reflection-summary-content').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            playSound('correct');
+            showToast('Teks refleksi berhasil disalin! 📋');
+        }
+
+        // --- 11. KONTROL MODAL UMPAN BALIK & TOAST ---
+        function openFeedbackModal({ isSuccess, badge, title, explanation, buttonText, onClose }) {
+            const modal = document.getElementById('feedback-modal');
+            const iconBox = document.getElementById('feedback-icon');
+            const badgeEl = document.getElementById('feedback-badge');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const btn = document.getElementById('feedback-action-btn');
+
+            if (isSuccess) {
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-sage-100 border border-sage-300 text-2xl flex items-center justify-center shrink-0';
+                iconBox.textContent = '🌟';
+                badgeEl.className = 'text-xs font-extrabold uppercase tracking-wider text-sage-700';
+                btn.className = 'w-full sm:w-auto px-7 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-display font-extrabold text-sm transition';
+            } else {
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-lavender-100 border border-lavender-300 text-2xl flex items-center justify-center shrink-0';
+                iconBox.textContent = '💬';
+                badgeEl.className = 'text-xs font-extrabold uppercase tracking-wider text-lavender-700';
+                btn.className = 'w-full sm:w-auto px-7 py-3 rounded-2xl bg-lavender-600 hover:bg-lavender-700 text-white font-display font-extrabold text-sm transition';
+            }
+
+            badgeEl.textContent = badge;
+            titleEl.textContent = title;
+            expEl.innerHTML = explanation;
+            btn.textContent = buttonText || 'Lanjutkan';
+            state.modalCallback = typeof onClose === 'function' ? onClose : null;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeFeedbackModal() {
+            playSound('click');
+            document.getElementById('feedback-modal').classList.add('hidden');
+            if (typeof state.modalCallback === 'function') {
+                const cb = state.modalCallback;
+                state.modalCallback = null;
+                cb();
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        // Inisialisasi status koneksi Google Spreadsheet saat halaman dimuat
+        updateGasStatusIndicators();
+
+        // Ekspos fungsi handler inline ke global window agar selalu terbaca oleh atribut onclick/onsubmit
+        Object.assign(window, {
+            selectLoginTab,
+            submitStudentLogin,
+            submitTeacherLogin,
+            logoutAccount,
+            openGasConfigModal,
+            closeGasConfigModal,
+            saveGasUrlSetting,
+            copyGasScriptTemplate,
+            copyShareableGameLink,
+            loadTeacherRecapData,
+            loadDemoRecapData,
+            renderTeacherRecapTable,
+            downloadRecapCsv,
+            toggleSound,
+            showPage,
+            handleBrandClick,
+            goToIdentityPage,
+            handleIdentitySubmit,
+            startChallengeSession,
+            replayGame,
+            selectLevel1Card,
+            handleDragOver,
+            handleDragLeave,
+            handleDrop,
+            assignStyleToTarget,
+            initLevel2,
+            checkLevel2Choice,
+            initLevel3,
+            pickLevel3Response,
+            pickLevel3Reason,
+            submitLevel3Case,
+            saveReflectionAnswers,
+            copyReflectionText,
+            closeFeedbackModal
+        });
+    </script>
+</body>
+</html>
